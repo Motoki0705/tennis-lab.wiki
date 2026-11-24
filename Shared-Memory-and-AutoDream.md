@@ -11,7 +11,7 @@
 | # | ページ | カバー範囲 | 状態 |
 |---|---|---|---|
 | 1 | **共有 Memory（`memory` skill）と AutoDream の仕組み**（このページ） | 設計思想、4 層 vs `ops-report` 隔離、機械検査、GraphQL 限定公開、AutoDream 定期保守 | ✅ 公開済 |
-| 2 | [現行共有 Memory 要約カタログ（全25件・テーマ別）](Shared-Memory-Catalog) | 4 層 25 件＋`ops-report` 0 件をテーマ別 4 群（開発規律 / AI 協調 / WSL2・GPU・venv / 資産・Colab）で完全要約 | 📝 執筆予定 |
+| 2 | [現行共有 Memory 要約カタログ（全25件・テーマ別）](Shared-Memory-Catalog) | 4 層 25 件＋`ops-report` 0 件をテーマ別 4 群（開発規律 / AI 協調 / WSL2・GPU・venv / 資産・Colab）で完全要約 | ✅ 公開済 |
 
 ---
 

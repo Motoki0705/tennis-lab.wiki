@@ -11,11 +11,11 @@
 | # | ページ | カバー範囲 | 状態 |
 |---|---|---|---|
 | 1 | **ボール検出・再構成 概要と評価契約マップ**（このページ） | 6 フェーズ系統図、現行 3 プロファイル対比、6 系統評価比較禁止表 | ✅ 公開済 |
-| 2 | [2Dボール検出ベースラインと明治ドメイン適応](Ball-2D-Detector-Baseline-and-Domain-Adaptation) | `#551`/`#579`、`#618` ConvNeXt+subpixel（scratch 却下）、正規化修正、`#934`→`#935` e9 指標逆転 | 📝 執筆予定 |
-| 3 | [2D Ball Refiner 廃止の経緯と 3D Refiner 転換](Ball-Refiner-2D-Failure-and-3D-Transition) | 2D MDN 過信・Source B (+46.3px)・安全 Bench 崩壊、2026-10-06 廃止、`ball_refiner_3d`（`#1014`/`#1032`） | 📝 執筆予定 |
-| 4 | [ボール3D平滑化（LOESS）と凍結LOVO 6方式評価](Ball-3D-Smoothing-and-Scene-Evaluation) | `ball_points` v4 LOESS、凍結 `clip_000` 基盤、誤差分解、6 方式全敗と 2026-11-05 baseline 維持 | 📝 執筆予定 |
-| 5 | [長系列 720p 5ch・X3D/CSN・mHC・MSDA 探索](Ball-Long-Sequence-and-Architecture-Exploration) | `#986` I/O 工学、`#1049` 2 段 Query/Stress 脆弱性、`#1514` T64、`#1675` X3D/mHC、`#1899` 統制、`#1859` 効率化 | 📝 執筆予定 |
-| 6 | [ボールデータセット・注釈・独立Test契約の現状](Ball-Datasets-Annotation-and-Test-Contracts) | v1→v4 / v3 移行、128f 共通パック＆Colab 再開、`#1476` 独立 Test 断絶、Chat バイアス、`#1088`/`#988` 注釈 | 📝 執筆予定 |
+| 2 | [2Dボール検出ベースラインと明治ドメイン適応](Ball-2D-Detector-Baseline-and-Domain-Adaptation) | `#551`/`#579`、`#618` ConvNeXt+subpixel（scratch 却下）、正規化修正、`#934`→`#935` e9 指標逆転 | ✅ 公開済 |
+| 3 | [2D Ball Refiner 廃止の経緯と 3D Refiner 転換](Ball-Refiner-2D-Failure-and-3D-Transition) | 2D MDN 過信・Source B (+46.3px)・安全 Bench 崩壊、2026-10-06 廃止、`ball_refiner_3d`（`#1014`/`#1032`） | ✅ 公開済 |
+| 4 | [ボール3D平滑化（LOESS）と凍結LOVO 6方式評価](Ball-3D-Smoothing-and-Scene-Evaluation) | `ball_points` v4 LOESS、凍結 `clip_000` 基盤、誤差分解、6 方式全敗と 2026-11-05 baseline 維持 | ✅ 公開済 |
+| 5 | [長系列 720p 5ch・X3D/CSN・mHC・MSDA 探索](Ball-Long-Sequence-and-Architecture-Exploration) | `#986` I/O 工学、`#1049` 2 段 Query/Stress 脆弱性、`#1514` T64、`#1675` X3D/mHC、`#1899` 統制、`#1859` 効率化 | ✅ 公開済 |
+| 6 | [ボールデータセット・注釈・独立Test契約の現状](Ball-Datasets-Annotation-and-Test-Contracts) | v1→v4 / v3 移行、128f 共通パック＆Colab 再開、`#1476` 独立 Test 断絶、Chat バイアス、`#1088`/`#988` 注釈 | ✅ 公開済 |
 
 > [!CAUTION]
 > **【最大の検索トラップ】現行既定検出器（`i935-mixed-ft-s42-epoch09.ckpt`）の採用根拠ノードは、`knowledge/nodes/ball_detection/` ではなく、2026-10-06 に廃止された `knowledge/nodes/ball_refiner/` にあります**（`000013`–`000015`, `000025`–`000028`）。

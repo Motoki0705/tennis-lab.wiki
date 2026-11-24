@@ -11,12 +11,12 @@
 | # | ページ | カバー範囲 | 状態 |
 |---|---|---|---|
 | 1 | **AI運用基盤 全体像・モデル配置・人間関与ポイント**（このページ） | 設計原則、`agents.conf` 固定値、`research-loop` 接続、XDG 状態地図、人間関与 6 場面 | ✅ 公開済 |
-| 2 | [`parent-session` ライフサイクル（手動親 vs 自律親）](Parent-Session-Lifecycle) | `register` vs `agree`/`autonomous_decision`、補足待ち、`stop`/`handoff`、v2 完了受入、次回改善 | 📝 執筆予定 |
-| 3 | [親子Issue規約・補足・運用レポート・自律着手](Issues-Adoption-and-Dispatcher) | 4 階層ラベル・`parent-evidence` 隔離、`issue-supplement`、`ops-report` & `triage`、`dispatcher.judgement` | 📝 執筆予定 |
-| 4 | [ワーカー委任・外部待機・特殊実行経路（dsh / agy）](Worker-Delegation-and-Waits) | 単独/分割/複数担当、`agent_exec.sh`、`PARENT_RESULT`、`worker_monitor`（上限 3 回）、queue/Colab、`dsh` | 📝 執筆予定 |
-| 5 | [正式レビュー・自動進行・Merge Gate・記録専用PR](Review-and-Merge-Gate) | 1 回原則と `#1863` 経緯、`progression` 状態遷移、自動修正（上限 3 回）、`AGENT_AUTO_MERGE`/`needs-human`、`merge-knowledge` | 📝 執筆予定 |
-| 6 | [親間掲示板・可視化・監査ログと限定merge例外](Communication-Visibility-and-Audit-Logs) | `parent-board`（CLI/Web UI 8790/呼び鈴）、Herdr/`worker_status`/`progress-brief`、限定例外 4 系統、`worker_logs`/`decision_logs` | 📝 執筆予定 |
-| 7 | [ホスト自動運用（`spin ops`）と症状別復旧ガイド](Host-Ops-and-Recovery) | systemd unit 一覧、`checkout_lock`/`git-sync`、`d_capacity` vs `storage_tier`、`worktree-cleanup` vs `cleanup`、復旧手順 | 📝 執筆予定 |
+| 2 | [`parent-session` ライフサイクル（手動親 vs 自律親）](Parent-Session-Lifecycle) | `register` vs `agree`/`autonomous_decision`、補足待ち、`stop`/`handoff`、v2 完了受入、次回改善 | ✅ 公開済 |
+| 3 | [親子Issue規約・補足・運用レポート・自律着手](Issues-Adoption-and-Dispatcher) | 4 階層ラベル・`parent-evidence` 隔離、`issue-supplement`、`ops-report` & `triage`、`dispatcher.judgement` | ✅ 公開済 |
+| 4 | [ワーカー委任・外部待機・特殊実行経路（dsh / agy）](Worker-Delegation-and-Waits) | 単独/分割/複数担当、`agent_exec.sh`、`PARENT_RESULT`、`worker_monitor`（上限 10 回）、queue/Colab、`dsh` | ✅ 公開済 |
+| 5 | [正式レビュー・自動進行・Merge Gate・記録専用PR](Review-and-Merge-Gate) | 1 回原則と `#1863` 経緯、`progression` 状態遷移、自動修正（上限 3 回）、`AGENT_AUTO_MERGE`/`needs-human`、`merge-knowledge` | ✅ 公開済 |
+| 6 | [親間掲示板・可視化・監査ログと限定merge例外](Communication-Visibility-and-Audit-Logs) | `parent-board`（CLI/Web UI 8790/呼び鈴）、Herdr/`worker_status`/`progress-brief`、限定例外 4 系統、`worker_logs`/`decision_logs` | ✅ 公開済 |
+| 7 | [ホスト自動運用（`spin ops`）と症状別復旧ガイド](Host-Ops-and-Recovery) | systemd unit 一覧、`checkout_lock`/`git-sync`、`d_capacity` vs `storage_tier`、`worktree-cleanup` vs `cleanup`、復旧手順 | ✅ 公開済 |
 
 ---
 

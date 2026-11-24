@@ -11,11 +11,11 @@
 | # | ページ | カバー範囲 | 状態 |
 |---|---|---|---|
 | 1 | **コート検出 概要・9フェーズ年表・現行構成**（このページ） | 現行採用構成、9 フェーズ変遷、主要判断ログ、未解決ギャップ 5 点 | ✅ 公開済 |
-| 2 | [コートモデル進化・SSL・DINOv3 バックボーン比較](Court-Model-Evolution-and-Backbones) | `#524` SSL、`#621` KP512、`#867` `dd3a`→`b863` 逆転と来歴欠落、`#983` S/S+/B/L・L4 スループット | 📝 執筆予定 |
-| 3 | [コート幾何後処理・#2190失敗分析・#2191動画共有](Court-Geometry-Postprocessing-and-Video-Shared) | Hybrid PROSAC+LM、frame 0 固定、`#2190` 失敗と `legacy` 復元、`#2191` 共通 H・4-DoF drift、UI/設定 | 📝 執筆予定 |
-| 4 | [3DGS アライメント・合成視点生成・外観・SfM誤差](Synthetic-3DGS-Alignment-and-Generation) | B00–B03 PR `#836`、`#878` NHT RGB、`sfm_bounded` & canonical v3、SfM 1–3cm ドリフト、クレー変換 | 📝 執筆予定 |
-| 5 | [合成データスケーリング・多様性・全6ペア比較](Synthetic-Scaling-Diversity-and-Pair-Studies) | `#1350` D1–D6 契約、L4 一致＆耐久生成、`#1343` 非単調と A1/A2 中止、`#1581` 同群 vs 異群 6 ペア | 📝 執筆予定 |
-| 6 | [NHT レンダリング契約と動的前景合成の限界](NHT-Rendering-and-Foreground-Compositing) | 非線形シェーダ・半透明ネット問題、3 種 prefix 近似（`#1728`）、主系からの分離状況 | 📝 執筆予定 |
+| 2 | [コートモデル進化・SSL・DINOv3 バックボーン比較](Court-Model-Evolution-and-Backbones) | `#524` SSL、`#621` KP512、`#867` `dd3a`→`b863` 逆転と来歴欠落、`#983` S/S+/B/L・L4 スループット | ✅ 公開済 |
+| 3 | [コート幾何後処理・#2190失敗分析・#2191動画共有](Court-Geometry-Postprocessing-and-Video-Shared) | Hybrid PROSAC+LM、frame 0 固定、`#2190` 失敗と `legacy` 復元、`#2191` 共通 H・4-DoF drift、UI/設定 | ✅ 公開済 |
+| 4 | [3DGS アライメント・合成視点生成・外観・SfM誤差](Synthetic-3DGS-Alignment-and-Generation) | B00–B03 PR `#836`、`#878` NHT RGB、`sfm_bounded` & canonical v3、SfM 1–3cm ドリフト、クレー変換 | ✅ 公開済 |
+| 5 | [合成データスケーリング・多様性・全6ペア比較](Synthetic-Scaling-Diversity-and-Pair-Studies) | `#1350` D1–D6 契約、L4 一致＆耐久生成、`#1343` 非単調と A1/A2 中止、`#1581` 同群 vs 異群 6 ペア | ✅ 公開済 |
+| 6 | [NHT レンダリング契約と動的前景合成の限界](NHT-Rendering-and-Foreground-Compositing) | 非線形シェーダ・半透明ネット問題、3 種 prefix 近似（`#1728`）、主系からの分離状況 | ✅ 公開済 |
 
 ---
 
