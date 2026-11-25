@@ -28,9 +28,25 @@ flowchart LR
 | `multiview-v1` | 初版の再現と人物評価v1の入力。#2492 の人物比較はこの版に固定 | 約49.5 GB |
 | `multiview-v2` | 69クリップを新たに使う際の推奨版。ボールを更新した3クリップも含む | 約49.5 GB。同一ボリュームで v1 と hard link を共有した配置では約3.1 GB増 |
 | `multiview-player-evaluation-v1` | 代表6クリップの人物検出・2D姿勢の採点、身体復元の固定入力 | 約212 MB。採点・推論時は v1 の元映像も参照 |
+| [Hugging Face 配布版](#hugging-face-配布版) | 69クリップの同期映像と骨格・ボールの再構成を使う。閲覧権限が必要 | 約3.25 GB |
 
 > [!NOTE]
-> 共通の起点はリポジトリ相対の `data/tennis_multiview/processed/meiji_4cam/benchmarks/` です。映像・配列を含むデータ本体はローカル保管で、GitリポジトリとWikiの配布対象外です。各版は読み取り専用で使い、修正時は新しい版を作ります。採用する版と出典は各版の `README.md` と `manifest.json` で確認してください。
+> ローカル3版の共通の起点は、リポジトリ相対の `data/tennis_multiview/processed/meiji_4cam/benchmarks/` です。各版は読み取り専用で使い、修正時は新しい版を作ります。採用する版と出典は各版の `README.md` と `manifest.json` で確認してください。
+
+## Hugging Face 配布版
+
+`multiview-v2` から作成した非公開データセットです。全69クリップについて、同期MP4 276本、選手の2D/3D骨格と位置・向き、ボールの2D/3D座標と有効性マスク、カメラ校正を収録しています。SMPLメッシュや身体パラメータを使う比較には、ローカルの `multiview-v2` を使います。 [データセットカード（要閲覧権限）](https://huggingface.co/datasets/Motoki098/meiji-4cam-benchmark)
+
+閲覧権限のある Hugging Face アカウントで `hf auth login` を実行してから、固定コミットをダウンロードします。
+
+```bash
+hf download Motoki098/meiji-4cam-benchmark --repo-type dataset \
+  --revision e919bcba733543a83d92b8fbb379fa41a6d36978 \
+  --local-dir ./meiji-4cam-benchmark
+(cd ./meiji-4cam-benchmark && sha256sum -c SHA256SUMS)
+```
+
+`index.jsonl` は1クリップ1行の索引です。各クリップの映像は `clips/clip_XXX/media/camN.mp4` にあり、`clips/clip_XXX/scene.npz` と同じ階層の `scene.metadata.json` を組にして使います。Tennis-Lab では `load_scene_result()` に `scene.npz` のパスを渡します。 [SceneResultの仕様](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/README.md#sceneresult-v2)
 
 ## ディレクトリ構成
 
