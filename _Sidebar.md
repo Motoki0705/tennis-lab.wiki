@@ -43,6 +43,7 @@
 ### VI. 研究モデル・基盤リファレンス
 - [研究モデル・基盤 入口](Research-and-Infra-Overview)
 - [研究用3Dモデル (PLCS/BLCS/SLCS)](Research-Models-PLCS-BLCS-SLCS)
+- [meiji_4cam マルチビュー ベンチマーク](Meiji-4cam-Benchmarks)
 - [環境構築・16資産・OUTPUTS・D:/E:](Installation-Storage-and-Outputs)
 - [`knowledge/` 実験基盤・注釈運用](Knowledge-Library-and-Annotation)
 - [横断用語集・検索の落とし穴](Glossary-and-Search-Traps)

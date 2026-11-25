@@ -128,7 +128,7 @@ flowchart TB
 | **III** | [ボール検出・平滑化・3D Refiner 詳細実験史](Ball-Detection-Overview) | 6 フェーズ年表、`#618`/`#935` 2D 検出、2D Refiner 廃止と 3D Refiner 転換、LOESS & 6 方式 LOVO 評価、長系列 720p/X3D/mHC/MSDA、`#1476` 独立 Test | 6 ページ |
 | **IV** | [`parent-session` ワークフローと AI 運用基盤](AI-Ops-Overview) | 設計原則・モデル配置・人間関与 6 場面、手動/自律親ライフサイクル、親子 Issue・`ops-report`・`dispatcher`、ワーカー委任・レビュー・掲示板・ログ・ホスト復旧 | 7 ページ |
 | **V** | [共有 Memory（`memory` skill）の仕組みと現行要約](Shared-Memory-and-AutoDream) | 「観察であり規則でない」原則、4 層 vs `ops-report` 隔離、機械検査・GraphQL 限定公開・AutoDream、現行全 25 エントリのテーマ別要約カタログ | 2 ページ |
-| **VI** | [研究用 3D モデル・基盤リファレンス・横断用語集](Research-and-Infra-Overview) | 研究モデル（PLCS / BLCS / SLCS）、環境構築・16 資産・`OUTPUTS.md`・D:/E: ストレージ、`knowledge/` 基盤・注釈運用、横断用語集と検索の落とし穴 | 5 ページ |
+| **VI** | [研究用 3D モデル・基盤リファレンス・横断用語集](Research-and-Infra-Overview) | 研究モデル（PLCS / BLCS / SLCS）、環境構築・16 資産・`OUTPUTS.md`・D:/E: ストレージ、`knowledge/` 基盤・注釈運用、横断用語集と検索の落とし穴 | 6 ページ |
 
 ---
 

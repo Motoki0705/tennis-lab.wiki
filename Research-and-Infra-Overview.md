@@ -15,6 +15,7 @@
 | 3 | [環境構築・16資産ライセンス・出力規約・D:/E:階層](Installation-Storage-and-Outputs) | CUDA 13.0/DINO 拡張/16 資産/Drive 復旧、`OUTPUTS.md` 4 root、D:/E: `storage_tier`・worktree 初期化 | ✅ 公開済 |
 | 4 | [`knowledge/` 実験知識ベースと注釈運用基盤](Knowledge-Library-and-Annotation) | 725 ノード管理・`registry/` 3 正本・`kg_query`/Web UI・Papers vs `citation_map`・`src.tasks.annotation` 2 系統 | ✅ 公開済 |
 | 5 | [横断用語集・表記揺れ索引・検索の落とし穴ガイド](Glossary-and-Search-Traps) | 全領域の用語対比、バージョン差、KG タグ分裂対策、初見者が踏む罠トップ 15 | ✅ 公開済 |
+| 6 | [meiji_4cam マルチビュー ベンチマーク](Meiji-4cam-Benchmarks) | 69クリップの v1/v2 と代表6クリップの人物評価v1、データ仕様・モデル適用・学習データの照合 | ✅ 公開済 |
 
 ---
 
