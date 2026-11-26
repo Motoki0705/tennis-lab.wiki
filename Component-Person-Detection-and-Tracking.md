@@ -8,6 +8,8 @@
 
 > ← [Pillar I: 標準パイプライン全体仕様へ戻る](Tennis-Scene-Pipeline-Overview)
 
+代替モデルの比較は [人物検出・統合モデル（ECPose）](Person-Detector-and-ECPose-Comparison) と [Top-down 2D pose](Top-Down-Pose-Model-Comparison) を参照してください。
+
 ---
 
 ## 1. 担当ステージと処理フロー

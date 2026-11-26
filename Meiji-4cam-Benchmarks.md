@@ -8,6 +8,8 @@
 
 > ← [研究モデル・基盤リファレンス入口へ戻る](Research-and-Infra-Overview)
 
+このベンチマークで行った比較は [人物モデル比較（#2492）](Person-Model-Comparison-Overview)、固定条件は [疑似GT・採点・速度計測](Person-Model-Comparison-Methods) を参照してください。
+
 基準日 2026-11-25
 
 ## 概要と系譜

@@ -8,6 +8,8 @@
 
 > ← [Pillar I: 標準パイプライン全体仕様へ戻る](Tennis-Scene-Pipeline-Overview)
 
+速度比較・採否・別 recipe は [人体メッシュ再構成（FastHMR と GVHMR）の比較](Body-Recovery-FastHMR-vs-GVHMR) を参照してください。
+
 ---
 
 ## 1. 3D 三角測量（ステージ 14・15）

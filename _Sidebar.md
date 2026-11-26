@@ -8,6 +8,11 @@
 - [全体仕様・現行モデル総覧](Tennis-Scene-Pipeline-Overview)
 - [変遷史・推論最適化 (FP16/Batch/TRT)](Tennis-Scene-History-and-Optimizations)
 - [人物検出・2D姿勢・追跡・選別](Component-Person-Detection-and-Tracking)
+- [人物モデル比較の概要（#2492）](Person-Model-Comparison-Overview)
+  - [比較方法・疑似GT・計時](Person-Model-Comparison-Methods)
+  - [人物検出・統合モデル ECPose](Person-Detector-and-ECPose-Comparison)
+  - [Top-down 2D pose](Top-Down-Pose-Model-Comparison)
+  - [人体メッシュ FastHMR / GVHMR](Body-Recovery-FastHMR-vs-GVHMR)
 - [コート向き・人物対応・カメラ整合](Component-CourtSide-Association-Alignment)
 - [3D三角測量・GVHMR・周辺ツール](Component-3D-Reconstruction-and-Tooling)
 

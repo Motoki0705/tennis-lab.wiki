@@ -15,6 +15,11 @@
 | 3 | [人物検出・2D姿勢・追跡・選手選別](Component-Person-Detection-and-Tracking) | COCO DINO vs `#937` FT、ViTPose-H、StrongSORT++＋AFLink、`court_linking` | ✅ 公開済 |
 | 4 | [コート向き判定・人物対応・カメラ整合](Component-CourtSide-Association-Alignment) | `court_side`（ball/player/shared）、`player_association`（CLIP-ReID+MILP）、`camera_alignment` | ✅ 公開済 |
 | 5 | [3D三角測量・GVHMR身体配置・周辺ツール群](Component-3D-Reconstruction-and-Tooling) | 三角測量、`body_view_selection`、HMR2/GVHMR、`motion_alignment`、Review/Blender/PlayerView | ✅ 公開済 |
+| 6 | [人物モデル比較（#2492）概要・結論](Person-Model-Comparison-Overview) | 検出・姿勢・人体メッシュの候補と採否、下流確認の残件 | ✅ 公開済 |
+| 7 | [人物モデル比較の方法](Person-Model-Comparison-Methods) | 代表6クリップ、疑似GT、Recall・OKS・PCK、速度・PT32出力差 | ✅ 公開済 |
+| 8 | [人物検出・統合モデル（ECPose）の比較](Person-Detector-and-ECPose-Comparison) | DINO・RF-DETR・ECDet・RT-DETRv4・ECPose の全44条件 | ✅ 公開済 |
+| 9 | [Top-down 2D pose の比較](Top-Down-Pose-Model-Comparison) | ViTPose-H・RTMPose・PMPose、Sapiens2 の対象外条件 | ✅ 公開済 |
+| 10 | [人体メッシュ再構成（FastHMR と GVHMR）の比較](Body-Recovery-FastHMR-vs-GVHMR) | 固定系列の速度・変換試行・明示選択 recipe・採否 | ✅ 公開済 |
 
 > コート検出・ボール検出の詳細な実験過程は、それぞれ [コート検出 概要](Court-Detection-Overview)（Pillar II）・[ボール検出 概要](Ball-Detection-Overview)（Pillar III）を参照してください。
 

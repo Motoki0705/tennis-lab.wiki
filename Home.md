@@ -123,7 +123,7 @@ flowchart TB
 
 | # | カテゴリ（入口ページへ移動） | 主な内容 | 配下ページ数 |
 |---|---|---|---|
-| **I** | [`tennis_scene` 標準パイプライン仕様とコンポーネント実験](Tennis-Scene-Pipeline-Overview) | 20 ステージ全体仕様、`SceneResult v2`、変遷・FP16/Batch/TensorRT 最適化、人物・幾何・3D 復元コンポーネント詳細 | 5 ページ |
+| **I** | [`tennis_scene` 標準パイプライン仕様とコンポーネント実験](Tennis-Scene-Pipeline-Overview) | 20 ステージ全体仕様、`SceneResult v2`、変遷・FP16/Batch/TensorRT 最適化、人物・幾何・3D 復元コンポーネント詳細、[人物モデルの代替比較](Person-Model-Comparison-Overview) | 10 ページ |
 | **II** | [コート検出（Court Detection）＆ 3DGS合成データ 詳細実験史](Court-Detection-Overview) | 9 フェーズ年表、SSL・DINOv3 比較、`#2190` 失敗と `legacy` 復元、`#2191` `video_shared`、3DGS・スケーリング・6 ペア・NHT 合成 | 6 ページ |
 | **III** | [ボール検出・平滑化・3D Refiner 詳細実験史](Ball-Detection-Overview) | 6 フェーズ年表、`#618`/`#935` 2D 検出、2D Refiner 廃止と 3D Refiner 転換、LOESS & 6 方式 LOVO 評価、長系列 720p/X3D/mHC/MSDA、`#1476` 独立 Test | 6 ページ |
 | **IV** | [`parent-session` ワークフローと AI 運用基盤](AI-Ops-Overview) | 設計原則・モデル配置・人間関与 6 場面、手動/自律親ライフサイクル、親子 Issue・`ops-report`・`dispatcher`、ワーカー委任・レビュー・掲示板・ログ・ホスト復旧 | 7 ページ |

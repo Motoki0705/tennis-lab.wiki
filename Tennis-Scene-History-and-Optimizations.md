@@ -8,6 +8,8 @@
 
 > ← [Pillar I: 標準パイプライン全体仕様へ戻る](Tennis-Scene-Pipeline-Overview)
 
+固定ベンチマークでの代替モデルと半精度の比較結果は [人物モデル比較（#2492）](Person-Model-Comparison-Overview) を参照してください。
+
 ---
 
 ## 1. `tennis_scene` 74 ノードの 8 フェーズ年表
