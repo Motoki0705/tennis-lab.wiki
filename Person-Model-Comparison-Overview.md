@@ -104,7 +104,7 @@ RTMPose-X は固定 BBox で平均 OKS が約0.95ポイント下がり、速度�
 
 ## Issue・PR と詳細ページ
 
-#2495 の評価基盤、#2496 の計時基準、#2490 の固定枠 pose 比較は完了しています。#2487 は候補を標準経路につなぐ下流確認が残っています。#2491 の速度による採否は確定し、記録専用 PR で反映する段階です。 [各子 Issue の状態](https://github.com/Motoki0705/tennis-lab/issues/2492)・[FastHMR の判断記録](https://github.com/Motoki0705/tennis-lab/issues/2494#issuecomment-7178978237)
+#2495 の評価基盤、#2496 の計時基準、#2490 の固定枠 pose 比較は完了しています。#2487 は候補を標準経路につなぐ下流確認が残っています。#2491 は速度による見送りを [#2593](https://github.com/Motoki0705/tennis-lab/pull/2593) で記録して完了しました。 [各子 Issue の状態](https://github.com/Motoki0705/tennis-lab/issues/2492)・[FastHMR の判断記録](https://github.com/Motoki0705/tennis-lab/issues/2494#issuecomment-7178978237)
 
 
 | 範囲 | Issue | 記録・実装 | Wiki |
