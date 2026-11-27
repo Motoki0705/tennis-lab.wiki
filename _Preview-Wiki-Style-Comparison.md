@@ -309,6 +309,8 @@ Recall・PCK は割合を百分率に換算。表の表示精度は Recall・PCK
 ![Markdownの相対ファイル参照](assets/_preview-style-comparison/detection-quality-narrow-typst-light.svg)
 ![Markdownのドット相対ファイル参照](./assets/_preview-style-comparison/detection-quality-narrow-typst-light.svg)
 [[assets/_preview-style-comparison/detection-quality-narrow-typst-light.svg|alt=Wiki 画像記法での相対参照]]
+![raw 直リンクのSVG](https://raw.githubusercontent.com/wiki/Motoki0705/tennis-lab/assets/_preview-style-comparison/detection-quality-narrow-typst-light.svg)
+![raw.github.com 経由のSVG](https://raw.github.com/wiki/Motoki0705/tennis-lab/assets/_preview-style-comparison/detection-quality-narrow-typst-light.svg)
 
 </details>
 
@@ -332,7 +334,15 @@ Recall・PCK は割合を百分率に換算。表の表示精度は Recall・PCK
 
 [![人物検出の同期wall P50対疑似GT Recall。正常点のParetoと変換異常の診断点](assets/_preview-style-comparison/detection-recall-wall-matplotlib-light.svg)](assets/_preview-style-comparison/detection-recall-wall-matplotlib-light.svg)
 
-[ダーク SVG](assets/_preview-style-comparison/detection-recall-wall-matplotlib-dark.svg) · [ライト PNG](assets/_preview-style-comparison/detection-recall-wall-matplotlib-light.png) · [ダーク PNG](assets/_preview-style-comparison/detection-recall-wall-matplotlib-dark.png)
+<details><summary>この図のダーク SVG と PNG</summary>
+
+[![人物検出の同期wall P50対疑似GT Recall。正常点のParetoと変換異常の診断点 · ダーク SVG](assets/_preview-style-comparison/detection-recall-wall-matplotlib-dark.svg)](assets/_preview-style-comparison/detection-recall-wall-matplotlib-dark.svg)
+
+[![人物検出の同期wall P50対疑似GT Recall。正常点のParetoと変換異常の診断点 · ライト PNG](assets/_preview-style-comparison/detection-recall-wall-matplotlib-light.png)](assets/_preview-style-comparison/detection-recall-wall-matplotlib-light.png)
+
+[![人物検出の同期wall P50対疑似GT Recall。正常点のParetoと変換異常の診断点 · ダーク PNG](assets/_preview-style-comparison/detection-recall-wall-matplotlib-dark.png)](assets/_preview-style-comparison/detection-recall-wall-matplotlib-dark.png)
+
+</details>
 
 <details><summary>検出図の数値</summary>
 
@@ -359,7 +369,15 @@ ViTPose-H flipありのバーは速度だけを表示。固定順の先頭300 cr
 
 [![ViTPose-H flipありの人物batch 1、4、8におけるPT16とTRT16の同期wall P50](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-light.svg)](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-light.svg)
 
-[ダーク SVG](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-dark.svg) · [ライト PNG](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-light.png) · [ダーク PNG](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-dark.png)
+<details><summary>この図のダーク SVG と PNG</summary>
+
+[![ViTPose-H flipありの人物batch 1、4、8におけるPT16とTRT16の同期wall P50 · ダーク SVG](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-dark.svg)](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-dark.svg)
+
+[![ViTPose-H flipありの人物batch 1、4、8におけるPT16とTRT16の同期wall P50 · ライト PNG](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-light.png)](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-light.png)
+
+[![ViTPose-H flipありの人物batch 1、4、8におけるPT16とTRT16の同期wall P50 · ダーク PNG](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-dark.png)](assets/_preview-style-comparison/vitpose-backend-wall-matplotlib-dark.png)
+
+</details>
 
 <details><summary>速度図の数値</summary>
 
