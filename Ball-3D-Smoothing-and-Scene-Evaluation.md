@@ -1,39 +1,26 @@
 # ボール3D平滑化（LOESS）と凍結LOVO 6方式評価
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 3D 軌道の欠測・跳びを調べる開発者、後処理の評価結果を比較する研究者 |
-| **検索キーワード** | `ball_points`, `trajectory_gate`, `ball_smoothing`, `LOESS`, `LOVO`, `FixedInputBundle`, `paired_error_summary`, `#1554`, `#1556`, `#1558`, `#1568` |
-| **正本ファイル** | [`tennis_scene/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/README.md), [`pipeline/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/README.md), [`evaluation/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/evaluation/README.md), [`#1568 統合ノード`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000041-run-ball3d-integrated-comparison-20261104.md) |
-
-> ← [Pillar III: ボール検出・再構成 概要と評価契約マップへ戻る](Ball-Detection-Overview)
-
----
-
 標準 scene の 3D 軌道は、カメラごとに実検出点を平滑化してから三角測量する。2026-11-05 の採否決定ではこの既定を維持した。比較に使った Meiji `clip_000` の LOVO は、留保したカメラの 2D 参照へ再投影する評価である。[標準経路](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/README.md#ボール点と欠損) · [採否記録](https://github.com/Motoki0705/tennis-lab/issues/1554#issuecomment-6652565114)
 
 ## CPU `ball_points` v4 の実観測と診断用補間
 
-`#1554` の導入時は、score と `trajectory_gate` を通過した 2D 観測を起点に、局所2次運動のコンセンサスで外れ値を除き、残った点を confidence 重み付きのロバスト2次 LOESS で平滑化した。時間窓は元動画の FPS、距離条件は画像の対角長に合わせ、短い急な方向転換には近傍の実測移動量による再検査をかける。短い補間の座標は診断に保存し、**幾何へ渡す `observed` には採用された実検出だけを立てる**。不足した view を補間で増やせないため、有効な観測が2 view 未満の時刻は 3D でも欠測になる。[点の実装](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/components/ball_points.py) · [平滑化設定](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/configs/pipeline.yaml)
+`#1554` の導入時は、score と `trajectory_gate` を通過した 2D 観測を起点に、局所2次運動のコンセンサスで外れ値を除き、残った点を confidence 重み付きのロバスト2次 LOESS で平滑化した。`ball_smoothing` の時間窓は元動画の FPS、距離条件は画像の対角長に合わせ、短い急な方向転換には近傍の実測移動量による再検査をかける。短い補間の座標は診断に保存し、**幾何へ渡す `observed` には採用された実検出だけを立てる**。不足した view を補間で増やせないため、有効な観測が2 view 未満の時刻は 3D でも欠測になる。[点の実装](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/components/ball_points.py) · [平滑化設定](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/configs/pipeline.yaml)
 
 ```mermaid
-flowchart LR
+flowchart TD
     Detect["実検出点と confidence"] --> Gate["score 閾値と trajectory_gate"]
     Gate --> Consensus["局所2次運動コンセンサス"]
-    Consensus --> Smooth["採用実観測のロバスト2次 LOESS"]
-    Consensus --> Diagnostics["短い補間は診断に保存"]
+    Consensus --> Smooth["採用実観測の<br/>ロバスト2次 LOESS"]
+    Consensus --> Diagnostics["短い補間は<br/>診断に保存"]
     Smooth --> Geometry["実観測 mask 付きで幾何へ"]
     Geometry --> Tri["2視点以上で三角測量"]
 ```
 
 導入時の球だけの CPU replay は Meiji `video_000/clip_000` の3カメラ・1,010 frame で、カメラ、side、人物復元を固定した。コンセンサスでは2,423点の実観測から108点（`cam0/1/2` で31/35/42点）を除外した。[#1554 の導入記録](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000031-run-scene-ball-loess-20261026.md)
 
-| 指標と母数 | 導入前 | 導入後 | 結論 / 採否 |
-|---|---:|---:|---|
-| 有効3D frame / 1,010 | 821 | 859 | 既定の導入比較で有効区間が増加 |
-| 有効な隣接3D移動量 p95 | 0.688 m | 0.412 m | 多くの区間で滑らかになった |
-| 共通802 frame、生2D観測への再投影中央値 | 3.554 px | 4.810 px | 元観測への追従は悪化 |
-| 有効隣接3D移動量の最大 | 1.074 m | 1.077 m | 3 view から2 view へ変わる箇所に大きい跳びが残った |
+- **有効区間。** 1,010 frame 中の有効3Dは 821 → 859 frame に増えた。
+- **有効な隣接3D移動量。** p95 は 0.688 m → 0.412 m で、多くの区間で滑らかになった。最大値は 1.074 m → 1.077 m で、3 view から2 view に変わる箇所の大きな跳びが残った。
+- **共通802 frame の生2D観測への再投影。** 中央値は 3.554 px → 4.810 px と、元観測への追従が悪化した。
 
 後続の `#1558` で同じ採用観測を平滑化の前後で比べると、後半の飛行中1,014点は平均 `1.481 px` 改善した一方、バウンド前後65点と打球前後46点は平均 `0.145 px`、`0.149 px` 悪化した。イベント窓は元注釈行の前後3 frame の和集合で、独立した 3D 正解はこの評価にない。[方向転換と飛行中の診断](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000034-run-ball3d-error-decomposition-20261103.md#loess-方向転換と飛行中)
 
@@ -44,7 +31,15 @@ flowchart LR
 前半 `[0, 505)` を調整、後半 `[505, 1010)` を主評価に固定した。全区間の採点可能な参照2,959点は直接観測2,589点と承認推定370点を含み、互いの出自を保持する。後半の対象は1,462点。LOVO は fold ごとの中央値を平均せず、除外カメラ・frame ごとの残差を集めて分位点を求める。`without_loess` はコンセンサスの採用 mask を保ったまま旧座標を使うため、平滑化だけを比較できる。[採点・採用 mask の契約](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/evaluation/README.md#scoring-reference) · [レビュー後の replay](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000033-run-ball3d-foundation-review-20261103.md)
 
 > [!IMPORTANT]
-> 方式ごとの残差には、予測が得られた点だけが入る。coverage と誤差を併記し、`paired_error_summary` で同じ除外 camera・元 frame の組だけを比較する。追加・喪失した点も確認する。例えば baseline・`without_loess`・注釈 oracle の3方式共通768点では、中央値 / p90 は順に `8.972 / 25.403`、`9.697 / 28.024`、`7.263 / 19.193 px` だった。全方式共通集合と2方式の共通集合は分母が違う。[共通集合の定義と実測](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000033-run-ball3d-foundation-review-20261103.md) · [ペア採点仕様](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/evaluation/README.md#scoring-reference)
+> 方式ごとの残差には、予測が得られた点だけが入る。coverage と誤差の両方を確認し、`paired_error_summary` で同じ除外 camera・元 frame の組だけを比較する。追加・喪失した点も確認する。全方式共通集合と2方式の共通集合は分母が違う。 [共通集合の定義と実測](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000033-run-ball3d-foundation-review-20261103.md) · [ペア採点仕様](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/evaluation/README.md#scoring-reference)
+
+baseline・`without_loess`・注釈 oracle の3方式共通768点での LOVO 再投影誤差。
+
+| 方式 | 中央値（px） | p90（px） |
+|---|---:|---:|
+| Baseline（LOESS） | 8.972 | 25.403 |
+| `without_loess` | 9.697 | 28.024 |
+| 注釈 oracle | 7.263 | 19.193 |
 
 ## 検出・候補・幾何の誤差分解
 
@@ -54,21 +49,48 @@ flowchart LR
 
 ## 6方式の統合比較と baseline 維持
 
-表は Meiji `clip_000` 後半 `[505, 1010)` の採点対象1,462点に対する LOVO。誤差は留保 view の元動画 px で、全 view 有効3Dの母数は後半505 frame である。表外の変種と組合せを含む #1568 では予測20条件・oracle 参考4条件を同じ固定入力で実行した。[全24条件の実測](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-ball3d-integrated-comparison-20261104/metrics.md) · [共通・追加・喪失点](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-ball3d-integrated-comparison-20261104/cohort-primary.md)
+Meiji `clip_000` 後半 `[505, 1010)` の LOVO は留保 view の元動画画素で誤差を測る。coverage の分母は採点対象1,462点で、全 view 有効3Dの分母は後半505 frame。#1568 では以下に掲載した条件のほか、変種と組合せを含む予測20条件と oracle 参考4条件を同じ固定入力で実行した。 [全24条件の実測](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-ball3d-integrated-comparison-20261104/metrics.md) · [共通・追加・喪失点](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-ball3d-integrated-comparison-20261104/cohort-primary.md)
 
-| 方式 | LOVO 中央値 / p90（px） | 採点数 / 1,462・coverage | 結論 / 採否 | 根拠 |
-|---|---:|---|---|---|
-| Baseline（LOESS あり） | **9.340 / 27.078** | 825・**56.43%** | 既定維持 | [#1556](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000032-run-ball3d-evaluation-foundation-20261103.md) |
-| `without_loess` | 9.798 / 29.810 | 793・54.24% | 対照。3方式共通点でも baseline より悪化 | [#1556 レビュー後](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000033-run-ball3d-foundation-review-20261103.md) |
-| `annotation_oracle` | 7.859 / 20.722 | 1,345・92.00% | 採点専用の幾何参照 | [#1558](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000034-run-ball3d-error-decomposition-20261103.md) |
-| Heatmap 復号・座標補正（#1559） | 補正なし3×3 logit 9.230 / 28.232、選定 affine 9.491 / 29.633 | 829・56.70% / 828・56.63% | 不採用。補正なしで中央値が小幅に改善したが p90 は悪化。前半選定の affine も後半で退行 | [#1559](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000037-run-i1559-heatmap-decoding-20261103.md) |
-| Top-K 多仮説（#1560） | 10.780 / 103.597 | 533・**36.46%** | 不採用。時系列で候補をつないでも裾と coverage が悪化 | [#1560](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000038-run-ball3d-topk-multihypothesis-20261103.md) |
-| 候補 GMM（#1563、MAP 代表） | 16.202 / 255.719 | 927・63.41% | 不採用。4変種すべてで LOVO が悪化し、MAP の全 view 有効3Dは **420 → 62 / 505 frame** | [#1563](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000036-run-ball3d-candidate-gmm-20261103.md) |
-| Dense heatmap（#1564、選定条件） | 16.468 / 106.914 | 1,458・**99.73%** | 不採用。追加633点の p90 は **313.39 px**。共通825点も `9.340 / 27.078 → 12.676 / 36.828 px` に悪化 | [#1564](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000035-run-ball3d-dense-likelihood-20261103.md) |
-| 区間物理＋camera 相対時刻（#1565） | 候補点版 13.637 / 58.198、heatmap 版は未測定 | 候補点版 756・51.71%、heatmap 版 0 | 不採用。候補点版は同じ756点でも悪化し、heatmap 版は全4 fold で未収束 | [#1565](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000039-run-i1565-segment-physics-offset-20261103.md) |
-| Court＋Ball の bundle adjustment（#1567） | 10.946 / 35.507 | 798・54.58% | 不採用。全 view の自己再投影中央値は改善したが、LOVO と court の未使用 raw KP のうち `cam0/1` の中央値は悪化。`cam2` は改善 | [#1567](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000040-run-court-ball-ba-20261103.md) |
-| 組合せ6条件（#1568） | 例として BA の camera＋baseline は 10.824 / 37.279 | 同条件は 833・56.98% | 不採用。追加8点が20 px以内でも、共通825点の p90 は37.548 pxへ悪化 | [#1568](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000041-run-ball3d-integrated-comparison-20261104.md) |
+### 採点対象1,462点に対する coverage
+
+| 方式 | 採点数 | coverage |
+|---|---:|---:|
+| Baseline（LOESS） | 825 | 56.43% |
+| `without_loess` | 793 | 54.24% |
+| 注釈 oracle | 1,345 | 92.00% |
+| 3×3 logit（補正なし） | 829 | 56.70% |
+| 選定 affine | 828 | 56.63% |
+| Top-K | 533 | 36.46% |
+| 候補 GMM（MAP） | 927 | 63.41% |
+| Dense heatmap | 1,458 | 99.73% |
+| 区間物理（候補点） | 756 | 51.71% |
+| 区間物理（heatmap） | 0 | 0.00% |
+| Court＋Ball BA | 798 | 54.58% |
+| BA の camera＋baseline | 833 | 56.98% |
+
+### 方式ごとの誤差と採否
+
+下の中央値 / p90（px）は、各方式で予測が得られた点を集計した値。採点数と採点される点が異なるため、方式間の改善幅は上の3方式共通集合や、各項目にあるペアの共通集合で判断する。
+
+- **Baseline（LOESS あり）。** 825点で `9.340 / 27.078 px`。既定を維持した。 [#1556](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000032-run-ball3d-evaluation-foundation-20261103.md)
+- **`without_loess`。** 793点で `9.798 / 29.810 px`。平滑化の対照で、3方式共通点でも baseline より悪化した。 [#1556 レビュー後](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000033-run-ball3d-foundation-review-20261103.md)
+- **`annotation_oracle`。** 1,345点で `7.859 / 20.722 px`。採点専用の幾何参照。 [#1558](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000034-run-ball3d-error-decomposition-20261103.md)
+- **Heatmap 復号・座標補正（#1559）。** 補正なしの3×3 logit は829点で `9.230 / 28.232 px`、前半で選定した affine は828点で `9.491 / 29.633 px`。補正なしでは中央値が小幅に改善したが p90 は悪化し、affine も後半で退行したため不採用。 [#1559](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000037-run-i1559-heatmap-decoding-20261103.md)
+- **Top-K 多仮説（#1560）。** 533点で `10.780 / 103.597 px`。時系列で候補をつないでも裾と coverage が悪化したため不採用。 [#1560](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000038-run-ball3d-topk-multihypothesis-20261103.md)
+- **候補 GMM（#1563）。** MAP 代表の927点では `16.202 / 255.719 px`。4変種すべてで LOVO が悪化し、MAP の全 view 有効3Dは **420 → 62 / 505 frame** に減ったため不採用。 [#1563](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000036-run-ball3d-candidate-gmm-20261103.md)
+- **Dense heatmap（#1564）。** 選定条件の1,458点で `16.468 / 106.914 px`。追加633点の p90 は **313.39 px**。共通825点も `9.340 / 27.078 → 12.676 / 36.828 px` に悪化したため不採用。 [#1564](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000035-run-ball3d-dense-likelihood-20261103.md)
+- **区間物理＋camera 相対時刻（#1565）。** 候補点版は756点で `13.637 / 58.198 px`。baseline と同じ756点でも悪化した。heatmap 版は全4 fold で未収束、誤差は未測定。両方とも不採用。 [#1565](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000039-run-i1565-segment-physics-offset-20261103.md)
+- **Court＋Ball の bundle adjustment（#1567）。** 798点で `10.946 / 35.507 px`。全 view の自己再投影中央値は改善したが、LOVO と court の未使用 raw KP のうち `cam0/1` の中央値は悪化した。`cam2` は改善した。方式は不採用。 [#1567](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000040-run-court-ball-ba-20261103.md)
+- **組合せ6条件（#1568）。** 例として BA の camera＋baseline は833点で `10.824 / 37.279 px`。追加8点が20 px以内でも、共通825点の p90 は37.548 pxに悪化したため不採用。 [#1568](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000041-run-ball3d-integrated-comparison-20261104.md)
 
 2026-11-05 に人間が baseline 維持を決め、誤差分解の PR #1670 を採用した。6方式と統合の PR #1672、#1673、#1674、#1676、#1679、#1681、#1682 は未マージでクローズした。後処理を追加で探る #1683 を取り消し、検出器の学習戦略へ戻った。結論の適用範囲は1 clip・固定された近似校正・承認推定を含む 2D 参照である。[採否決定](https://github.com/Motoki0705/tennis-lab/issues/1554#issuecomment-6652565114) · [#1683 の取消](https://github.com/Motoki0705/tennis-lab/issues/1683#issuecomment-6651785549)
 
 [2D候補を出す検出器の採用経緯](Ball-2D-Detector-Baseline-and-Domain-Adaptation) · [長系列検出器の探索](Ball-Long-Sequence-and-Architecture-Exploration) · [シーン再構成コンポーネント](Component-3D-Reconstruction-and-Tooling)
+
+## 出典・関連ページ
+
+- [`tennis_scene/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/README.md)
+- [`pipeline/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/README.md)
+- [`evaluation/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/evaluation/README.md)
+- [`#1568 統合ノード`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/tennis_scene/000041-run-ball3d-integrated-comparison-20261104.md)
+- [ボール検出・再構成の評価契約マップ](Ball-Detection-Overview)

@@ -1,24 +1,16 @@
 # コート向き判定・人物対応・カメラ整合（コンポーネント詳細）
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 開発者・多視点幾何・対応付けアルゴリズム担当者 |
-| **検索キーワード** | `court_calibration`, `court_side`, `player_association`, `camera_alignment`, `CLIP-ReID`, `MILP`, `cluster_multiview`, `video_court_side`, `LOVO`, `#932`, `#933`, `#964`, `#2241`, `#2269` |
-| **正本ファイル** | [`src/tasks/court_side/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/court_side/README.md), [`src/tennis_scene/pipeline/video_court_side/README.ja.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/video_court_side/README.ja.md), [`src/tasks/player_association/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/player_association/README.md) |
-
-> ← [Pillar I: 標準パイプライン全体仕様へ戻る](Tennis-Scene-Pipeline-Overview)
-
----
+コートの半回転の曖昧さを解消してから、カメラ間で同一選手を対応付け、独立した幾何検査で校正を確定します。対象は標準パイプラインのステージ 2 と 11〜13 です。
 
 ## 1. 担当ステージと役割
 
 テニスコートは点対称（180° 回転対称）であるため、各カメラ単独のコート検出だけでは「どちらが +Y 側か（半回転 `Rz(π)` の有無）」が一意に決まりません。本ページが扱うステージ 2 および 11〜13 は、この多視点幾何の曖昧さを段階的に解決・検証する独立モジュール群です。
 
 ```mermaid
-flowchart LR
-    C2["2. court_calibration\n単一平面ピンホール推定"] --> C11["11. court_side\n2^(V-1) 半回転仮説検定"]
-    C11 --> C12["12. player_association\n足元幾何 + CLIP-ReID + MILP"]
-    C12 --> C13["13. camera_alignment\n体幹4点 + ball 絶対幾何ゲート"]
+flowchart TD
+    C2["2. court_calibration<br/>単一平面ピンホール推定"] --> C11["11. court_side<br/>2^(V-1) 半回転仮説検定"]
+    C11 --> C12["12. player_association<br/>足元幾何 + CLIP-ReID + MILP"]
+    C12 --> C13["13. camera_alignment<br/>体幹4点 + ball 絶対幾何ゲート"]
 ```
 
 ---
@@ -44,11 +36,18 @@ reference カメラ（未指定時は校正可能 ID の辞書順先頭）を基
 
 ### 3.2 2 つの証拠モードと動画共有モードの実験史（`court_side/000001`–`000008`）
 
-| モード / 時期 | 設定・アルゴリズム | 実験結果と採用経緯 |
-|---|---|---|
-| **`evidence=ball`（単発既定）**<br>`#932`, `#935` | `reproj=20px`, `min_motion=5px`, `min_frames=8`, `max_cost=0.8`, `min_support=0.2`, `min_margin=0.15` | BLCS 合成 1,260 点グリッド探索（`000001`）で holdout **誤判定 0 / 11,200**・停止率 `59.5% → 14.5%` を達成。一方 Meiji 51 clip 実測（`000002`）では注釈 ball `50/51` に対し旧 `ft-e13` は `7/51` 決定（誤判定 0）。2D Refiner の confidence filter 追加は安全ベンチで誤判定 `0→3` / `0→2` を引き起こし廃止（`000004`–`000006`）。 |
-| **`mode=video_shared`（動画共有）**<br>`#2241` (`000007`) | 固定カメラ動画の全 clip 観測を統合して 1 回判定（`prepare_video_court_side`） | `meiji_4cam/video_000` 全 69 clip で X3D/CSN+DPT 観測を統合し、`[F, F, T, T]`・**margin `0.267`**（13,869 多視点 frame）で全解決。単独判定と **一致 51 / margin 不足 18 / 矛盾 0** で全 69 clip 利用可能。 |
-| **`evidence=player`（バッチ本番推奨）**<br>`#2269` (`000008`) | 選手の足元（bbox 下端中心）を `z=0` 平面へ投影し Hungarian 照合（`match_distance_m=3.0`, 対称除外 `0.5m`, `min_motion_m=0.15`, `min_margin=0.05`） | `meiji_4cam` の `clip_000 / 027 / 037` で `[F, F, T, T]` が単独・共有とも完全一致（共有 margin **`0.237`**）。ボール検出を省く `run_video_batch` 本番構成（`tennis_scene/000072`）で採用。 |
+- **`evidence=ball`（単発既定、`#932`、`#935`）**
+  - 設定は `reproj=20px`、`min_motion=5px`、`min_frames=8`、`max_cost=0.8`、`min_support=0.2`、`min_margin=0.15`。
+  - BLCS 合成 1,260 点グリッド探索（`000001`）で holdout **誤判定 0 / 11,200**・停止率 `59.5% → 14.5%` を達成しました。
+  - Meiji 51 clip 実測（`000002`）では注釈 ball `50/51` に対し旧 `ft-e13` は `7/51` 決定（誤判定 0）。2D Refiner の confidence filter 追加は安全ベンチで誤判定 `0→3` / `0→2` を引き起こし廃止（`000004`–`000006`）。
+- **`mode=video_shared`（動画共有、`#2241`、`000007`）**
+  - `prepare_video_court_side` は固定カメラ動画の全 clip 観測を統合して 1 回判定します。
+  - `meiji_4cam/video_000` 全 69 clip で X3D/CSN+DPT 観測を統合し、`[F, F, T, T]`・**margin `0.267`**（13,869 多視点 frame）で全解決しました。
+  - 単独判定と **一致 51 / margin 不足 18 / 矛盾 0** で全 69 clip 利用可能でした。
+- **`evidence=player`（バッチ本番推奨、`#2269`、`000008`）**
+  - 選手の足元（bbox 下端中心）を `z=0` 平面へ投影し Hungarian 照合します（`match_distance_m=3.0`、対称除外 `0.5m`、`min_motion_m=0.15`、`min_margin=0.05`）。
+  - `meiji_4cam` の `clip_000 / 027 / 037` で `[F, F, T, T]` が単独・共有とも完全一致（共有 margin **`0.237`**）。
+  - ボール検出を省く `run_video_batch` 本番構成（`tennis_scene/000072`）で採用しました。
 
 > [!WARNING]
 > **未検証ギャップ**: ① `evidence=player` の全 69 clip における正解ラベル比の誤判定率と別収録への一般化は未検証です。② `court_side/000006` で confidence filter を廃止した後の 11,200 件安全ベンチ全再実行は、元 v2 データセット削除のため未完です。
@@ -85,3 +84,10 @@ reference カメラ（未指定時は校正可能 ID の辞書順先頭）を基
 - **役割**: `local_court_calibration` に `court_side` で決まった半回転 `Rz(π)` を適用した上で、人物の**体幹 4 関節 `[5, 6, 11, 12]`**（`reproj=40px`, `joint_conf>=0.3`）と **ボール 2D 観測**（`reproj=20px`）を統合して絶対的な多視点幾何整合を再検証する「二重防波堤」です。
 - **検証閾値**: `side_min_frames = 8`, `side_max_cost = 0.5`, `side_min_support = 0.5`。
 - **停止コード**: `no_reliable_association`, `side_evidence_insufficient`, `side_evidence_disconnected`, `side_geometry_rejected`。合格した校正だけが `SceneResult v2` の `metadata["court_reference"]` へ記録されます。
+
+## 出典・関連ページ
+
+- 向き判定の契約。 [`src/tasks/court_side/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/court_side/README.md)
+- 動画共有の設定と成果物。 [`src/tennis_scene/pipeline/video_court_side/README.ja.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/video_court_side/README.ja.md)
+- 人物対応の仕様。 [`src/tasks/player_association/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/player_association/README.md)
+- 標準経路での各ステージの位置づけ。 [標準パイプライン全体仕様（Pillar I）](Tennis-Scene-Pipeline-Overview)

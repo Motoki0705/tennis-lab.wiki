@@ -1,13 +1,5 @@
 # 横断用語集・表記揺れ索引・検索の落とし穴ガイド
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 初見の開発者・過去の実験ノードや AI 運用ログを調査する全員 |
-| **検索キーワード** | 用語集, 落とし穴, `clip` vs `video_shared`, ドリフト, `ball_refiner`, `b863df1f01f0`, `status: done`, `kg_query.py`, `register` vs `agree`, `notified` vs `read`, 限定merge例外, `ops-code.blocked`, `worktree-cleanup` |
-| **主な正本パス** | [`knowledge/summary.md`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/summary.md), [`knowledge/registry/deployments.yaml`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/registry/deployments.yaml), [`knowledge/registry/tasks.yaml`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/registry/tasks.yaml), [`.agents/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/README.md), [`.agents/skills/parent-session/SKILL.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/SKILL.md) |
-
----
-
 ## 1. 初見者が必ず踏む「検索・解釈の落とし穴」トップ 15
 
 ### A. 実験記録・モデル選定の落とし穴（#1〜#9）
@@ -48,34 +40,71 @@
 
 ---
 
-## 2. 技術領域の用語・バージョン差異 対比表
+<a name="2-技術領域の用語バージョン差異-対比表"></a>
 
-| 用語・対比 | 正確な定義・バージョン差異 | 参照先 |
-|---|---|---|
-| **`clip` モード vs `video_shared` モード（Court）** | `clip`（既定）は単一クリップの frame 0 のみを `legacy` 採否で処理。`video_shared`（opt-in、バッチ/4-cam 推奨）は動画全クリップの凍結候補から多フレーム白線残差最小の共通 H を構築し、4-DoF 相似線 offset で drift を検査する。 | [Court 幾何・動画共有](Court-Geometry-Postprocessing-and-Video-Shared) |
-| **単フレームコート後処理 4 系統** | `legacy`（現行 `clip` 既定・3,545 画像完全一致）、`candidate_subsets` + `quality` + `semantic_consensus_v2`（明示 opt-in 部品として残存）、`adaptive` / `paired_edges_v1`（`#2190` Revision 4 で削除済み）。 | [Court 幾何・動画共有](Court-Geometry-Postprocessing-and-Video-Shared) |
-| **Court Dataset `v1` / `v2` / `v3`** | コート前後反転時の左右正規化定義の違い。`v1`/`v2` は Y 軸反転中心だったのに対し、`v3`（`CAMERA_VIEW_HALF_TURN_INDEX`）は厳密 2D 半回転 `Rz(π)` によるカメラ基準正規化。 | [3DGS アライメント・生成](Synthetic-3DGS-Alignment-and-Generation) |
-| **3 種類の「ドリフト」** | ① **SfM 地面高さドリフト**: 3DGS シーン自体の 1–3 cm 級誤差（`syn:000022`–`000023`）。② **アライメント大域再 fit ドリフト**: subset 再 fit での `9.08 m / 89.94°` 発散（`syn:000001`）。③ **動画内線 offset drift**: 固定カメラ動画の途中カメラ移動検査（`#2191`）。 | [Court 幾何](Court-Geometry-Postprocessing-and-Video-Shared) / [3DGS](Synthetic-3DGS-Alignment-and-Generation) |
-| **NHT `expected_depth` vs 不透明 z-buffer** | NHT が出力する深度は通常の不透明 z-buffer ではなく視線透過重み付き期待深度。半透明ネットと人物前景の前後判定にはそのまま使えず、再学習なし近似 `nht_prefix_alpha_closed_srgb_v1` を採用した（`#1728`）。 | [NHT 描画・前景合成](NHT-Rendering-and-Foreground-Compositing) |
-| **`ball_points` 補間点 vs 実観測** | CPU `ball_points` v4 の 2 次 LOESS は欠損区間を診断用に補間するが、`observed=False` として実観測と厳密に区別し、三角測量には実観測（2 view 以上）しか渡さない。 | [Ball 3D 平滑化・評価](Ball-3D-Smoothing-and-Scene-Evaluation) |
-| **`court_side.evidence`: `ball` vs `player`** | `ball`（単発既定）はボール 2D 軌道から多視点幾何で `2^(V-1)` 半回転仮説を検定。`player`（`#2269`, バッチ本番）は選手の足元 `z=0` 投影の Hungarian 照合（`3.0 m`）で検定。 | [コート向き・人物対応](Component-CourtSide-Association-Alignment) |
-| **`PLCS` / `BLCS` / `SLCS` の現行 vs 廃止** | 3 モデルとも標準 `tennis_scene` 非搭載の研究用モデル。`PLCS`/`BLCS` は単一対象（`single_object` / `physical_v1`）のみ維持し、`multi_object`・追跡・残差補正・`camera_view_v2` 専用データは廃止済み。 | [研究用3Dモデル](Research-Models-PLCS-BLCS-SLCS) |
+## 2. 技術領域の用語とバージョン差異
+
+### コートとカメラ
+
+- **Court の `clip` と `video_shared`**
+  - 既定の `clip` は単一クリップの frame 0 だけを `legacy` の採否条件で処理します。
+  - 明示選択の `video_shared` はバッチと4カメラ構成で推奨されます。全クリップの凍結候補から多フレームの白線残差を最小にする共通 H を構築し、4-DoF の相似変換で線 offset の drift を検査します。 [Court 幾何・動画共有](Court-Geometry-Postprocessing-and-Video-Shared)
+- **単フレームコート後処理 4 系統**
+  - 現行の `clip` 既定は `legacy` で、3,545 画像が完全一致しました。
+  - `candidate_subsets`、`quality`、`semantic_consensus_v2` は明示 opt-in の部品として残っています。`adaptive` と `paired_edges_v1` は `#2190` Revision 4 で削除済みです。 [Court 幾何・動画共有](Court-Geometry-Postprocessing-and-Video-Shared)
+- **Court Dataset `v1` / `v2` / `v3`**
+  - コート前後反転時、`v1` と `v2` は主に Y 軸反転で左右を正規化します。`v3`（`CAMERA_VIEW_HALF_TURN_INDEX`）は厳密な 2D 半回転 `Rz(π)` でカメラ基準の正規化を行います。 [3DGS アライメント・生成](Synthetic-3DGS-Alignment-and-Generation)
+
+<details>
+<summary>3 種類の「ドリフト」</summary>
+
+- **SfM 地面高さドリフト。** 3DGS シーン自体の 1–3 cm 級の誤差です（`syn:000022`–`000023`）。
+- **アライメント大域再 fit ドリフト。** subset の再 fit で `9.08 m / 89.94°` まで発散した例です（`syn:000001`）。 [3DGS](Synthetic-3DGS-Alignment-and-Generation)
+- **動画内線 offset drift。** 固定カメラ動画の途中にカメラが移動したかを線 offset で調べます（`#2191`）。 [Court 幾何](Court-Geometry-Postprocessing-and-Video-Shared)
+
+</details>
+
+### 描画・再構成とモデル
+
+- **NHT `expected_depth` と不透明 z-buffer。** NHT の深度は視線透過重み付き期待深度です。通常の不透明 z-buffer と同じ扱いでは半透明ネットと人物前景の前後を判定できず、再学習なしの近似 `nht_prefix_alpha_closed_srgb_v1` を採用しました（`#1728`）。 [NHT 描画・前景合成](NHT-Rendering-and-Foreground-Compositing)
+- **`ball_points` の補間点と実観測。** CPU `ball_points` v4 の 2 次 LOESS は診断用に欠損区間を補間し、補間点を `observed=False` とします。三角測量には実観測を 2 view 以上渡します。 [Ball 3D 平滑化・評価](Ball-3D-Smoothing-and-Scene-Evaluation)
+- **`court_side.evidence` の `ball` と `player`**
+  - 単発既定の `ball` は、ボールの 2D 軌道から多視点幾何で `2^(V-1)` 通りの半回転仮説を検定します。
+  - `player` は `#2269` のバッチ本番で使い、選手の足元の `z=0` 投影を Hungarian 照合（`3.0 m`）して検定します。 [コート向き・人物対応](Component-CourtSide-Association-Alignment)
+- **`PLCS` / `BLCS` / `SLCS` の現行系統と廃止系統。** 3 モデルは標準 `tennis_scene` の外で動く研究用モデルです。`PLCS` と `BLCS` は単一対象（`single_object` / `physical_v1`）を維持し、`multi_object`・追跡・残差補正・`camera_view_v2` 専用データを廃止しました。 [研究用3Dモデル](Research-Models-PLCS-BLCS-SLCS)
 
 ---
 
-## 3. AI 運用・`parent-session`・Memory の用語対比表
+<a name="3-ai-運用parent-sessionmemory-の用語対比表"></a>
 
-| 用語・対比 | よくある誤解 | 正確な定義・仕様 | 参照先 |
-|---|---|---|---|
-| **担当登録 (`register`) vs 要件合意 (`agree`)** | 担当登録すればすぐ実装できる | `register` は排他ロックと表示同期のみ。実行には `agree --spec`（`human_agreement`）または `autonomous_decision` が別に必須。 | [`parent-session` ライフサイクル](Parent-Session-Lifecycle) |
-| **自律根拠 (`autonomous_decision`) vs 採用チェック** | `ops-report` のチェック＝全権委任 | チェックは方向性採用のみ。triage が Issue を起票し、`dispatcher.judgement` が全条件検証後に `autonomous_decision` を記録する。人間合意には読み替えない。 | [親子Issue・着手判定](Issues-Adoption-and-Dispatcher) |
-| **証拠用 Issue (`parent-evidence`)** | 作業対象 Issue の一種 | `parent-evidence` ラベル付きの機械記録専用容器。作業候補・親子階層・Project 同期から完全除外される。 | [親子Issue・着手判定](Issues-Adoption-and-Dispatcher) |
-| **`supplement:pending / done / failed / skipped`** | 起票直後にすぐ作業開始できる | 有効化時刻以降の `issue:parent` は Gemini 補足（`issue-supplement.yml`）の `pending` 中は停止。`done`/`failed` で進行可、待機省略は人間が `supplement:skipped` を付与。 | [親子Issue・着手判定](Issues-Adoption-and-Dispatcher) |
-| **Sol / Astra / dsh（と `#1863` の経緯）** | レビューは常に Astra、dsh も同じランナー | `#1863`（2026-11-11）で `select` を棄却し `fixed`（当時 Astra）を維持。その後 `agents.conf` 更新で現行は実装子・正式レビューとも **Sol（`gpt-6.2-sol`）固定**（旧 Astra 救済 `--handoff-from-astra` あり）。`dsh` はユーザー明示時のみ別 wrapper で実行。 | [AI運用 全体像](AI-Ops-Overview) / [正式レビュー](Review-and-Merge-Gate) |
-| **呼び鈴の `notified` vs `read` vs `answered` vs `ack`** | `notified`＝相手が読んで承諾した | `notified` は呼び鈴経路の受理のみ。既読（`read`）・回答（`reply`）・承諾/完了（`ack`）は別状態。`agy` 宛ては次入力時提示の `awaiting_hook`。 | [掲示板・可視化・監査ログ](Communication-Visibility-and-Audit-Logs) |
-| **`AGENT_AUTO_MERGE=1` と軽い gate** | `approve` で無条件自動マージ | `AGENT_AUTO_MERGE=1` が明示され、現 HEAD の `Python` CI 成功・PR 形状正常・`needs-human` 不在・停止不在・先行依存全充足が揃って初めてマージされる。 | [正式レビュー・Merge Gate](Review-and-Merge-Gate) |
-| **親の停止 (`stop`) vs ワーカー停止 (`stop-worker`) vs 取消** | 特定 1 人の停止にも `stop` を使う | `stop` は親 Issue 全体の保留。複数担当の特定ワーカーだけ止める場合は `stop-worker --worker <name>`。取り消した子 Issue は `closed/not_planned`＋`record-cancellation` で成功完了と区別。 | [ワーカー委任・待機](Worker-Delegation-and-Waits) |
-| **共有 memory 4 層 vs `ops-report` 専用 memory** | 同じ場所にあるので同じ扱い | 共有 4 層（`workflow`/`decision`/`environment`/`gotcha`）は全エージェント＋AutoDream 管理。`ops-report` 専用領域は 3 日周期全体調査だけが読む完全隔離領域で相互参照も禁止。 | [共有 Memory の仕組み](Shared-Memory-and-AutoDream) |
+## 3. AI 運用・`parent-session`・Memory の用語
+
+### 担当・起票・着手
+
+- **担当登録（`register`）と要件合意（`agree`）**
+  - よくある誤解は「担当登録すればすぐ実装できる」です。`register` の役割は排他ロックと表示同期です。実行には `agree --spec`（`human_agreement`）または `autonomous_decision` が必須です。 [`parent-session` ライフサイクル](Parent-Session-Lifecycle)
+- **自律根拠（`autonomous_decision`）と採用チェック**
+  - `ops-report` のチェックを全権委任として読むと誤ります。チェックは方向性の採用を示し、triage が Issue を起票します。`dispatcher.judgement` は全条件を検証して `autonomous_decision` を記録します。人間合意への読み替えは禁止です。 [親子Issue・着手判定](Issues-Adoption-and-Dispatcher)
+- **証拠用 Issue（`parent-evidence`）**
+  - 作業対象 Issue の一種と誤解されることがあります。`parent-evidence` ラベルは機械記録専用で、作業候補・親子階層・Project 同期から完全に除外されます。 [親子Issue・着手判定](Issues-Adoption-and-Dispatcher)
+- **`supplement:pending / done / failed / skipped`**
+  - 起票直後にすぐ作業できると誤解されることがあります。有効化時刻以降の `issue:parent` は、Gemini 補足（`issue-supplement.yml`）が `pending` の間は停止します。`done` または `failed` で進行でき、待機を省略するときは人間が `supplement:skipped` を付けます。 [親子Issue・着手判定](Issues-Adoption-and-Dispatcher)
+
+### 実行・通知・レビュー
+
+- **Sol / Astra / dsh と `#1863` の経緯**
+  - 「レビューは常に Astra、dsh も同じランナー」は誤解です。`#1863`（2026-11-11）は `select` を棄却し、`fixed`（当時 Astra）を維持しました。その後の `agents.conf` 更新で、実装子・正式レビューとも **Sol（`gpt-6.2-sol`）に固定**しました。旧 Astra の救済に `--handoff-from-astra` があり、`dsh` はユーザー明示時のみ別 wrapper で実行します。 [AI運用 全体像](AI-Ops-Overview) · [正式レビュー](Review-and-Merge-Gate)
+- **呼び鈴の `notified`、`read`、`answered`、`ack`**
+  - `notified` は呼び鈴経路での受理です。相手の既読は `read`、回答は `reply` による `answered`、承諾・完了は `ack` で確認します。`agy` 宛ての `awaiting_hook` は次の入力時の提示待ちです。 [掲示板・可視化・監査ログ](Communication-Visibility-and-Audit-Logs)
+- **`AGENT_AUTO_MERGE=1` と軽い gate**
+  - `approve` が無条件の自動マージを意味すると誤ります。マージには `AGENT_AUTO_MERGE=1` の明示、現 HEAD の `Python` CI 成功、PR 形状正常、`needs-human` 不在、停止不在、先行依存の全充足が必要です。 [正式レビュー・Merge Gate](Review-and-Merge-Gate)
+- **親の停止（`stop`）、ワーカー停止（`stop-worker`）、取消**
+  - `stop` は親 Issue 全体を保留します。複数担当のうち特定の1ワーカーを止めるときは `stop-worker --worker <name>` を使います。取り消した子 Issue は `closed/not_planned` と `record-cancellation` で成功完了と区別します。 [ワーカー委任・待機](Worker-Delegation-and-Waits)
+
+### Memory
+
+- **共有 memory 4 層と `ops-report` 専用 memory**
+  - 保存先だけで同じ運用とみなすと誤ります。共有4層（`workflow`、`decision`、`environment`、`gotcha`）は全エージェントと AutoDream が管理します。`ops-report` 専用領域は3日周期の全体調査だけが読み、共有層との相互参照は禁止です。 [共有 Memory の仕組み](Shared-Memory-and-AutoDream)
 
 ---
 
@@ -83,22 +112,51 @@
 
 Wiki に載っていない個別の実験 run や最新ノードを探す場合は、本体リポジトリの [`kg_query.py`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/knowledge-control/scripts/kg_query.py) を使います。
 
-```bash
-# トピック別のノード一覧を確認（例: court_detection / ball_detection / tennis_scene）
-.venv/bin/python .agents/skills/knowledge-control/scripts/kg_query.py find --task court_detection
+```mermaid
+flowchart TD
+    Search{"調べたい内容"}
+    Search -->|"配備済み重み"| Deployed["配備登録簿"]
+    Search -->|"実験条件・指標"| Query["タスク別の検索"]
+    Deployed --> Evidence["採用根拠ノード"]
+    Query --> Runs["run / group ノード"]
+```
 
-# 標準パイプライン配備済み checkpoint と根拠ノードを一括確認
-.venv/bin/python .agents/skills/knowledge-control/scripts/kg_query.py deployments
+`--task` で指定できるトピックの例は `court_detection`、`ball_detection`、`tennis_scene` です。
+
+```bash
+PY=.venv/bin/python
+SKILLS=.agents/skills
+KG="$SKILLS/knowledge-control"
+QUERY="$KG/scripts/kg_query.py"
+
+# トピック別のノード一覧
+"$PY" "$QUERY" find \
+  --task court_detection
+
+# 配備済み checkpoint と根拠ノード
+"$PY" "$QUERY" deployments
 
 # 特定メトリクスでノードを比較
-.venv/bin/python .agents/skills/knowledge-control/scripts/kg_query.py metrics --task ball_detection --key val_mean_px
+"$PY" "$QUERY" metrics \
+  --task ball_detection \
+  --key val_mean_px
 
 # ノード詳細を表示
-.venv/bin/python .agents/skills/knowledge-control/scripts/kg_query.py show <node-id>
+"$PY" "$QUERY" show 'NODE_ID'
 ```
+
+最後の例の `NODE_ID` には、`find` で見つけた実際のノード ID を指定します。
 
 ### 推奨検索ファセット（表記揺れ対策の補助キーワード）
 
 - **コート領域**: `ssl`, `backbone-ablation`, `3dgs-alignment`, `sfm_bounded`, `canonical v3`, `hybrid-homography`, `legacy`, `video_shared`, `video_drift`, `nht`
 - **ボール領域**: `conv_next_unet`, `i935`, `ball_refiner`, `ball_refiner_3d`, `LOESS`, `LOVO`, `x3d_csn_dpt`, `query-T64`, `mHC`, `MSDA`, `#1476`
 - **AI 運用領域**: `parent-session`, `human_agreement`, `autonomous_decision`, `PARENT_RESULT`, `progression`, `parent-board`, `worker_logs`, `decision_logs`, `shared_memory`, `AutoDream`
+
+## 出典・関連ページ
+
+- [`knowledge/summary.md`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/summary.md)
+- [`knowledge/registry/deployments.yaml`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/registry/deployments.yaml)
+- [`knowledge/registry/tasks.yaml`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/registry/tasks.yaml)
+- [`.agents/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/README.md)
+- [`.agents/skills/parent-session/SKILL.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/SKILL.md)

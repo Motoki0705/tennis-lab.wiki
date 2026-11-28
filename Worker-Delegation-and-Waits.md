@@ -1,22 +1,12 @@
 # ワーカー委任・外部待機・特殊実行経路（dsh / agy）
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 委任の単位を決める親と、CI・ジョブの結果を受け渡すワーカー |
-| **検索キーワード** | `run-worker`, `start-worker`, `--planning`, `agent_exec.sh`, `PARENT_RESULT`, `worker_monitor`, `training-queue`, `parent.local_jobs`, `dsh`, `agy` |
-| **正本ファイル** | [ワーカーの委任と統合](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/workers.md), [標準ワーカー指示](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/parent/worker_prompt.md), [共通ランナー](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/README.md), [モデル設定](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/agents.conf) |
-
-> ← [Pillar IV: AI 運用基盤 全体像・モデル配置・人間関与ポイントへ戻る](AI-Ops-Overview)
-
----
-
 ## Issueと担当の切り方
 
 | 成果と依存関係 | 委任の単位 |
 |---|---|
 | 受入が一つで、正式な親も直属子もないIssue | Issue自身の番号で委任できる（`--child` に `--parent` と同じ番号を指定する） |
 | 前段の結果で次に達成する目標が決まる | 判断の境界で `create-child`。具体的な受入条件・先行依存・正式なsub-issue関係を記録する |
-| 一つの成果を複数領域で並行して作る | 同じIssueで統合担当を `primary`、補助を `--worker <name>` で割り当てる。同じ `--from <base>` から、メインcheckoutの `.claude/worktrees/` に担当ごとのbranch・worktree・共有入力・venv・出力を準備する |
+| 一つの成果を複数領域で並行して作る | 同じIssueで統合担当を `primary`、補助を `--worker <name>` で割り当てる。同じ `--from <base>` から、メインcheckout配下の所定の作業ディレクトリに担当ごとのbranch・worktree・共有入力・venv・出力を準備する |
 
 手動親の入口は `run-worker`、自律親は `start-worker`。親は事前に `launch_plan` の `action=ready` と既存予約、依存・枠を照合する。補助担当も枠を一つ使い、統合担当が差分を統合して受入条件を確認する。[ワーカーの委任と統合](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/workers.md)、[親子Issueと自律着手](Issues-Adoption-and-Dispatcher)
 
@@ -73,7 +63,7 @@ PARENT_RESULT {"schema_version":1,"state":"waiting","wait":{"kind":"local","job_
 
 | 実行先 | 起動と受け渡し |
 |---|---|
-| ローカルGPU | メインrepoの共有 `.training_queue/` を使う。`half` は論理2枠のうち1枠、`all` は全枠を予約する。親が委任前に `worker: RUNNING` を確認し、子は `add` と `waiting: queue` を使う |
+| ローカルGPU | メインrepoにあるqueueの状態ディレクトリを共有する。`half` は論理2枠のうち1枠、`all` は全枠を予約する。親が委任前に `worker: RUNNING` を確認し、子は `add` と `waiting: queue` を使う |
 | 長時間のCPUコマンド | `PYTHONPATH=.agents/ops .venv/bin/python -m parent.local_jobs start --name <label> -- <command>` で独立した一時serviceを起動し、`waiting: local` で返す。GPU queue枠を消費せず、監視は終了値とログをまとめて渡す |
 | Colab | ユーザー指定時に、起動・再開をCodex子へ委任する。親は初回周期checkpointの Drive 保存などの安定条件を指定する。子が条件を確認したら親が完了・異常終了・VM終了のイベントを監視する |
 
@@ -83,3 +73,11 @@ PARENT_RESULT {"schema_version":1,"state":"waiting","wait":{"kind":"local","job_
 
 - **`agy` 手動親**は、`run-worker` と `wait-worker` をホスト側 `run_command` の非同期タスクとして直接起動する。`setsid ... &` や末尾の `&` を付けるとシェル終了時に背景プロセスが回収される。残っても親プロセスの付替えで `agy_session.py` の前景TUI祖先照合に失敗する。[agy手動親での起動と監視](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/workers.md#agy手動親での起動と監視)、[agyのセッション照合](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/agy_session.py)
 - **DeepSeek Harness（`dsh`）**は、ユーザーがその案件で明示指定した場合に親が `tools/dsh/run.sh` を使う。起動試行は初回を含め1タスク最大3回。修正は同じworktree・mode・sessionで行い、親が最終報告、実差分、指定テスト、使用量からの推定費用と欠測を照合して取り込みを判断する。[deepseek-harness](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/deepseek-harness/SKILL.md)、[共通wrapper](https://github.com/Motoki0705/tennis-lab/blob/main/tools/dsh/README.md)
+
+## 出典・関連ページ
+
+- [ワーカーの委任と統合](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/workers.md)
+- [標準ワーカー指示](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/parent/worker_prompt.md)
+- [共通ランナー](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/README.md)
+- [モデル設定](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/agents.conf)
+- [AI 運用基盤の全体像](AI-Ops-Overview)

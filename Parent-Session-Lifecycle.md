@@ -1,15 +1,5 @@
 # `parent-session` ライフサイクル（手動親 vs 自律親）
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 親Issueの引受・引継ぎ・全体受入を確認する人 |
-| **検索キーワード** | `register`, `dispatcher accept`, `wait-supplement`, `agree`, `autonomous_decision`, `basis-revoke`, `handoff`, `workflow-report` |
-| **正本ファイル** | [parent-session スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/SKILL.md), [parent CLI](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/parent/README.md), [自律親の手順](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/dispatch.md) |
-
-> ← [Pillar IV: AI 運用基盤 全体像・モデル配置・人間関与ポイントへ戻る](AI-Ops-Overview)
-
----
-
 ## 手動親と自律親の7フェーズ
 
 親の担当世代は、実行・判断・配送の主体を特定する。継続時には `status` の担当、`phase`、停止理由、既存PRとワーカーを読み合わせ、最後に確認できた地点から進める。[担当と合意](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/ownership.md)
@@ -95,3 +85,10 @@ stateDiagram-v2
 | 終了・引継ぎに伴うログ公開の残件 | 親状態の `publication-exits/` にあるcheckpoint。公開結果と再開先を照合できる |
 
 [親状態の正本](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/parent/README.md#責務と状態の正本)、[終了時のログ公開](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/worker_logs/README.md#続行一括回収終了checkpoint)
+
+## 出典・関連ページ
+
+- [parent-session スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/SKILL.md)
+- [parent CLI](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/parent/README.md)
+- [自律親の手順](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/dispatch.md)
+- [AI 運用基盤の全体像](AI-Ops-Overview)

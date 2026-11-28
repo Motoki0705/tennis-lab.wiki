@@ -1,15 +1,5 @@
 # 親間掲示板・可視化・監査ログと限定merge例外
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 親同士の連絡を追い、表示や公開ログから担当と判断の根拠を確認する人 |
-| **検索キーワード** | `parent-board`, `doorbell`, `held`, `notified`, `worker_status`, `herdr-session-label`, `progress-brief`, `project_progress`, `worker_logs`, `decision_logs` |
-| **正本ファイル** | [掲示板](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/board/README.md), [親間連絡の手順](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-board/SKILL.md), [ワーカーログ](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/worker_logs/README.md), [判断ログ](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/decision_logs/README.ja.md) |
-
-> ← [Pillar IV: AI 運用基盤 全体像・モデル配置・人間関与ポイントへ戻る](AI-Ops-Overview)
-
----
-
 ## 親間掲示板と呼び鈴
 
 担当中の親は割り当てられた名前で相手を指定し、依存PRのマージ、共有ファイルの調整、質問・依頼を届ける。本文・宛先・既読・応答の正本はSQLiteの `board.sqlite3`（schema v6）。親の担当変更と配送は同じ `ownership` fenceで直列化し、名前の割当IDと現在の担当世代を確認する。[名前と連絡の手順](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-board/SKILL.md)、[掲示板の保存実装](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/board/storage.py)
@@ -44,7 +34,7 @@ flowchart TB
 
 | 宛先 | 呼び鈴が届く条件と経路 |
 |---|---|
-| Claude | 人間がユーザー設定（標準は `~/.claude/settings.json`）で `crossSessionInbound: "accept"` を有効にし、会話に登録された AF_UNIX socketへ配送する |
+| Claude | 人間がユーザー設定（標準は ユーザーのホームディレクトリ配下の `.claude/settings.json`）で `crossSessionInbound: "accept"` を有効にし、会話に登録された AF_UNIX socketへ配送する |
 | Codex | 担当と受信経路を照合して、開いている会話の `codex queue` へ渡す |
 | `agy` | `awaiting_hook` で保持し、対象の前景TUIが次の入力を処理する際、`PreInvocation` が未読件数を示す。本文は掲示板で取得する |
 | 一時不在の担当 | 明示した宛先を `held` にし、担当復帰時に同じ名前の割当を再照合して `dispatch_held` で配送する |
@@ -66,7 +56,7 @@ flowchart TB
 |---|---|
 | 新着・親子の実行状況 | 掲示板の「会話」は表示中に3秒ごとに新着を取得する。「実行状況」は `worker_status` の親・子ツリーとローカル記録を表示中に10秒ごとに読む。Herdrは初回表示と明示更新で取得し、GitHubは明示更新で取得する |
 | Herdr上の担当名と要約 | `herdr-session-label`。親registryの名前と要約をサイドバーへ同期。表示エラーは `display_sync`、実担当は親の `status` を確認する |
-| 人間向けの短い進捗説明 | `/progress-brief <issue>`。目的、現在地、次工程、全体の完了条件を調べて説明する読み取り専用の手順 |
+| 人間向けの短い進捗説明 | スラッシュコマンド `progress-brief <issue>`。目的、現在地、次工程、全体の完了条件を調べて説明する読み取り専用の手順 |
 | IssueとPRの節目を継続表示 | `project_progress` と GitHub Project `prj-tennis-lab`。担当親が `project-sync` をプレビューして適用する。正式な子の状態、PRのマージ、親の全体受入を個別に確認できる |
 
 [掲示板のWeb UI](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/board/README.md#web-ui)、[worker_status](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/worker_status/README.md)、[Herdrの表示CLI](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/herdr_labels/README.md)、[表示同期スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/herdr-session-label/SKILL.md)、[進捗説明スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/progress-brief/SKILL.md)、[Project同期](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/project_progress/README.md)
@@ -86,3 +76,11 @@ flowchart TB
 
 > [!IMPORTANT]
 > 保存実装・公開検査・スキーマ・規則・workflow自体を変更するPRは、通常の正式レビューと対象HEADの `Python` CIを通す。[通常の正式レビューとMerge Gate](Review-and-Merge-Gate)
+
+## 出典・関連ページ
+
+- [掲示板](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/board/README.md)
+- [親間連絡の手順](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-board/SKILL.md)
+- [ワーカーログ](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/worker_logs/README.md)
+- [判断ログ](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/decision_logs/README.ja.md)
+- [AI 運用基盤の全体像](AI-Ops-Overview)

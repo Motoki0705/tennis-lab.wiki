@@ -1,11 +1,5 @@
 # 共有 Memory（`memory` skill）と AutoDream の仕組み
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 開発者・運用者（「なぜ AI が記憶を自動 PR マージできるのか」「規則と観察の違い」を知りたい人間） |
-| **検索キーワード** | `memory`, `shared_memory`, `AutoDream`, `ops-report memory`, `expected_sha256`, `STALE_DAYS`, `updateRefs`, `ci_scope`, `SUMMARY.md` |
-| **正本ファイル** | [`.agents/skills/memory/SKILL.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/memory/SKILL.md), [`.agents/ops/shared_memory/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/shared_memory/README.md), [`.agents/ops/shared_memory/schema.py`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/shared_memory/schema.py), [`.agents/ops/ops-report/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/ops-report/README.md) |
-
 ## このカテゴリの詳細ページ一覧（Pillar V）
 
 | # | ページ | カバー範囲 | 状態 |
@@ -80,3 +74,10 @@ stateDiagram-v2
 - **発火条件**: ①即時条件（引用破損・90 日超・上限超・生成文書ずれ・`--force`）、または ②前回完了から **168 時間以上** かつ（`main` 10 commit 以上 または 共有 memory 3 commit 以上）。
 - **4 フェーズ**: `Orient`（`origin/main` 固定）→ `Gather Signal`（audit・使用率 80% 超・重複候補・引用先変更・昇格候補検出）→ `Consolidate`（`ops-report` を除いた snapshot を隔離 read-only Codex `--profile memory_autodream` で統合計画化）→ `Prune & Index`（`expected_sha256` 付き一括公開・即時マージ）。
 - **異常時**: 状態 JSON 破損時は原本退避のうえ停止（人間復旧待ち）。中断時は `pending_publication` で復帰照合します。
+
+## 出典・関連ページ
+
+- [`.agents/skills/memory/SKILL.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/memory/SKILL.md)
+- [`.agents/ops/shared_memory/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/shared_memory/README.md)
+- [`.agents/ops/shared_memory/schema.py`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/shared_memory/schema.py)
+- [`.agents/ops/ops-report/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/ops-report/README.md)

@@ -1,15 +1,5 @@
 # 親子Issue規約・補足・運用レポート・自律着手
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 課題の起票・提案採用・自律着手の判断を追う人 |
-| **検索キーワード** | `issue:parent`, `issue:child`, `parent-evidence`, `wait-supplement`, `ops-report`, `triage`, `startable`, `human_hold`, `research-loop` |
-| **正本ファイル** | [親子Issue規約](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/issues/README.md), [親本文の補足](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/issue_supplement/README.md), [ops-report](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/ops-report/README.md), [dispatcher](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/dispatcher/README.md) |
-
-> ← [Pillar IV: AI 運用基盤 全体像・モデル配置・人間関与ポイントへ戻る](AI-Ops-Overview)
-
----
-
 ## 課題から自律着手まで
 
 ```mermaid
@@ -85,3 +75,11 @@ Writerは本文への挿入指示を生成する。コードが原文を保っ�
 [判断結果と保留コメント](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/dispatcher/README.md#判断結果と保留コメント)、[担当・実行枠・中断復旧](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/dispatcher/README.md#担当実行枠中断復旧)
 
 `research-loop` では研究テーマが親、調査・選定・実験・考察（survey / select / experiment / discuss）の1サイクルが子になる。開始前に人間と目標指標・splitやseed数を含む評価条件・停止条件を合意し、本文へ固定する。AIはその条件でサイクルを進め、評価条件の変更は再合意する。実測はknowledgeに保存し、停止条件を満たしたら報告して人間がテーマをcloseする。[research-loop スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/research-loop/SKILL.md)、[知見と注釈の基盤](Knowledge-Library-and-Annotation)
+
+## 出典・関連ページ
+
+- [親子Issue規約](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/issues/README.md)
+- [親本文の補足](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/issue_supplement/README.md)
+- [ops-report](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/ops-report/README.md)
+- [dispatcher](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/dispatcher/README.md)
+- [AI 運用基盤の全体像](AI-Ops-Overview)

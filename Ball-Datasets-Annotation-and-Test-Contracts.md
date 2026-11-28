@@ -1,20 +1,10 @@
 # ボールデータセット・注釈・独立Test契約の現状
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | ボール検出器の学習・評価データを選ぶ開発者、注釈の公開履歴を確認する担当者 |
-| **検索キーワード** | `BallFrameStore`, `ball_all_frame_windows.v2`, `train-val-v1`, `active_ball`, `review_then_pose.v1`, `#1367`, `#1476`, `#1714`, `#1088`, `#988` |
-| **正本ファイル** | [`ball_detection/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/README.md), [`データセット体系`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/data/README.md), [`配布 store`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/data/distribution/README.md), [`annotation/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/annotation/README.md) |
-
-> ← [Pillar III: ボール検出・再構成 概要と評価契約マップへ戻る](Ball-Detection-Overview)
-
----
-
 ## 128-frame 共通パックと Colab 配布
 
 `#1367`・`#1369` の初案は各窓の中央16 frame に教師を絞ったが、長い文脈を置ける部分だけに支持が偏り、`reviewed_empty` の validation 支持数も0になった。採用した契約では、同じ clip 内で参照・PTS の境界を守り、128 frame を置ける連続区間全体を全 T に共通化する。T の全 frame に対して確定した教師を使い、推定・未知・未確認の空ラベルは教師 mask で除く。Chat の notes 付き空ラベル **14,347 frame** は不在の集合から除外した。[中央16案の調査](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/ball_detection/000062-run-ball-temporal-target-survey-20261022.md) · [全フレーム契約の決定](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/ball_detection/000063-run-ball-all-frame-protocol-20261022.md)
 
-1パックの同じ128入力 frame は **`T32×4 = T64×2 = T128×1`** として学習に渡せる。現在の窓作成は、train では単一 observed を1点以上含むパックを採用し、分割した子窓は mask にかかわらず保持する。validation/test はそれぞれの共通区間を全て覆い、重複窓が同じ frame を含むときは中央に近い窓を owner にして一度だけ採点する。初期の「既知教師1点以上」の train 調査から、現行実装ではパックの採用条件を絞っている。[現行のパック・owner 契約](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/data/windows/README.md)
+1パックの同じ128入力 frame は **`T32×4 = T64×2 = T128×1`** として学習に渡せる。現在の窓作成は、train では単一 observed を1点以上含むパックを採用し、分割した子窓は mask にかかわらず保持する。validation/test はそれぞれの共通区間を全て覆い、重複窓が同じ frame を含むときは中央に近い窓を owner にして一度だけ採点する。初期の「既知教師1点以上」の train 調査から、現行実装ではパックの採用条件を絞っている。[現行のパック・owner 契約（`ball_all_frame_windows.v2`）](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/data/windows/README.md)
 
 ```mermaid
 flowchart LR
@@ -60,3 +50,11 @@ frame store の schema、元動画注釈の schema、snapshot の版名はそれ
 - **学習データの pose 拡張（#988）。** `review_then_pose.v1` は pose なしで追跡し、選手 ID をレビューしてから、選ばれた選手の実観測だけに ViTPose を適用する。固定した **1,300 clips のうち1,172 clips が生成対象**で、起動時に既承認の442 clips を再公開した。新規730 clips の完了と、pose を使う下流モデルでの効果は記録上未確認。派生 pose はレビューの補助にも使うモデル出力であり、独立した pose 正解とは区別する。[生成順序と起動記録](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/player_pose_annotation/000003-run-i988-pose-after-review-20261005.md)
 
 [注釈基盤と knowledge の仕様](Knowledge-Library-and-Annotation) · [長系列モデルの固定 validation 比較](Ball-Long-Sequence-and-Architecture-Exploration) · [明治データを混ぜた既定検出器の選定](Ball-2D-Detector-Baseline-and-Domain-Adaptation)
+
+## 出典・関連ページ
+
+- [`ball_detection/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/README.md)
+- [`BallFrameStore` とデータセット体系](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/data/README.md)
+- [`配布 store`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/ball_detection/data/distribution/README.md)
+- [`annotation/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/annotation/README.md)
+- [ボール検出・再構成の評価契約マップ](Ball-Detection-Overview)

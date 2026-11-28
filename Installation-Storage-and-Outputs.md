@@ -1,14 +1,4 @@
-# 環境構築・16資産ライセンス・出力規約・D:/E:階層
-
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 標準パイプラインを新規導入する利用者、学習出力・worktree・ローカル容量を管理する開発者 |
-| **検索キーワード** | `uv sync --locked`, `cu130`, `build_dino_extension.sh`, `preflight`, `OUTPUTS.md`, `resume`, `init_weights`, `storage_tier`, `prepare-worktree`, `d_capacity` |
-| **正本ファイル** | [導入ガイド](https://github.com/Motoki0705/tennis-lab/blob/main/docs/installation/README.ja.md), [ライセンスと出典](https://github.com/Motoki0705/tennis-lab/blob/main/LICENSES.ja.md), [出力規約](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/OUTPUTS.md), [ストレージ規約](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md), [配置構成](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/config.toml) |
-
-> ← [Pillar VI: 研究モデル・基盤リファレンス入口へ戻る](Research-and-Infra-Overview)
-
----
+# 環境構築・16資産ライセンス・出力規約・`D:`/`E:`階層
 
 ## 標準パイプラインのクリーン導入
 
@@ -64,22 +54,22 @@ Hugging Face の `camenduru/GVHMR` は、導入ガイドで利用者が明示選
 | `DATA` | `paths.data_root` | 学習入力や生成した dataset。版・split・教師が変わるときは識別できる dataset-version を使う。 |
 | `CHECKPOINT` | `paths.checkpoint_root` | 配布重みや事前学習 checkpoint の入力。入口の設定で解決する。 |
 
-`OUTPUT` と `ARTIFACT` の既定はどちらも `outputs` です。run の相対名は `<task>/<purpose>/<experiment>/<run-id>/` の4階層で、学習なら `slcs/train/meiji_rgb_v1/s42-001/` のように指定します。反復・seed・条件が変わるときは新しい run ID を使います。固定の dataset 配置は `DATA` 内で別の版名を持ちます。[入口ごとの root 契約](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/OUTPUTS.md#入口ごとのroot契約)
+`OUTPUT` と `ARTIFACT` の既定はどちらも `outputs` です。run の相対名は `task` → `purpose` → `experiment` → `run-id` の4階層で、学習なら `slcs/train/meiji_rgb_v1/s42-001/` のように指定します。反復・seed・条件が変わるときは新しい run ID を使います。固定の dataset 配置は `DATA` 内で別の版名を持ちます。[入口ごとの root 契約](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/OUTPUTS.md#入口ごとのroot契約)
 
 `run.resume` は既存 run の出力ディレクトリを明示して optimizer・scheduler などを含む学習状態を再開します。`run.init_weights` は新しい run ID で重みだけを初期値にします。同時指定はエラーです。入力を文字列で指定すると `CHECKPOINT` 相対で解決し、既存の学習成果物を指す場合は `role: artifact` を明示します。[実験設定と checkpoint の解決](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/OUTPUTS.md#新しい実験の設定)
 
-推論 UI の `request.json` と結果の `result.bin` / `error.json` は、元 repo の共有 `.training_queue/ui_requests/<task>-<unique>/` に残ります。このパスは UI と queue worker が受け渡しと調査に使う IPC 領域です。再利用する図や動画の保存には各タスクの可視化入口を使います。[非 Hydra の閲覧・推論 UI](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/OUTPUTS.md#非hydraの閲覧推論ui)
+推論 UI の `request.json` と結果の `result.bin` / `error.json` は、元 repo の共有キューでタスク・要求ごとに保持されます。この IPC 領域は UI と queue worker が受け渡しと調査に使います。正確な相対配置は出力規約に記載されています。再利用する図や動画の保存には各タスクの可視化入口を使います。[非 Hydra の閲覧・推論 UI](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/OUTPUTS.md#非hydraの閲覧推論ui)
 
-## 物理配置の D:/E: 階層
+## 物理配置の `D:`/`E:` 階層
 
-D: は高速作業用の WSL ext4（`relatime`）です。E: は `/mnt/wsl/tennis-data` にマウントした HDD ext4（`noatime`）で、D: の管理単位の正本ミラーを持ちます。現行設定では、worktree の永続出力と一部の入力参照も E: 上の実体を指します。[物理配置の正本](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md#placement-and-boundaries)
+D: は高速作業用の WSL ext4（`relatime`）です。E: は WSL にマウントした HDD ext4（`noatime`）で、D: の管理単位の正本ミラーを持ちます。現行設定では、worktree の永続出力と一部の入力参照も E: 上の実体を指します。マウント先はストレージ規約の冒頭を参照してください。 [ストレージ規約](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md) · [物理配置の正本](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md#placement-and-boundaries)
 
 ```mermaid
 flowchart LR
     DWork["D: メインの data・outputs・ckpt"] -->|検証してミラー| EMirror["E: 対応する管理単位の正本"]
     EMirror -->|hydrate| DWork
     DLinks["D: data の宣言済みリンク"] --> ESource["E: 管理単位外の入力実体"]
-    WT["worktree の outputs"] --> WTRoot["D: メインの .worktree-outputs を経由"] --> EWt["E: worktree 名ごとの永続出力"]
+    WT["worktree の outputs"] --> WTRoot["D: メイン側の共有リンクを経由"] --> EWt["E: worktree 名ごとの永続出力"]
 ```
 
 | 区分 | 現行設定での管理 |
@@ -89,10 +79,18 @@ flowchart LR
 | `unmanaged_data_links` | 設定で列挙した9参照を、標準 DATA root から E: 上の正確な対応先に直接結ぶ。管理単位の探索・ミラー・退避の対象外。 |
 | メインの `ckpt/` | 子ディレクトリ単位と直下のファイルの単位に分けてミラー・検証・復元。全単位が削除対象外。 |
 | メインの `outputs/` | 4階層を満たす run がミラー・退避の単位。 |
-| `.worktree-outputs` | `worktree_outputs_on_mirror = true` により E: に集約。D: のリンクは同じ実体を参照し、ミラー・退避・復元の管理単位から外れる。 |
+| worktree の永続出力 | `worktree_outputs_on_mirror = true` により E: に集約。D: のリンクは同じ実体を参照し、ミラー・退避・復元の管理単位から外れる。 |
 
-`git worktree add` の後に `prepare-worktree` で `data`、`ckpt`、`.venv` の共有リンクと、名前別の `outputs` を作ります。現行の E: 集約では、メインの `.worktree-outputs` が検証済みの E: 実体を指していることが前提です。正しい既存リンクは再利用され、D: の入力と E: の永続出力の間ではハードリンクを作れません。[worktree の初期化手順](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md#worktrees-and-service)・[E: 集約時の実装](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/layout.py)
+`git worktree add` の後に `prepare-worktree` で `data`、`ckpt`、`.venv` の共有リンクと、名前別の `outputs` を作ります。現行の E: 集約では、メイン側の共有出力リンクが検証済みの E: 実体を指していることが前提です。共有リンクの名前と配置はストレージ規約で確認できます。正しい既存リンクは再利用され、D: の入力と E: の永続出力の間ではハードリンクを作れません。[worktree の初期化手順](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md#worktrees-and-service)・[E: 集約時の実装](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/layout.py)
 
 `evict` は、単位内の全通常ファイルが `atime` 上で14日以上未使用の場合に、D: の再ハッシュ・E: の記録済みメタデータとファイル集合・同一 UID の稼働プロセスの fd / cwd / mmap などを照合します。削除直前に各ファイルの `F_SETLEASE(F_WRLCK)` と内容を確認し、確認不能・競合時は停止します。中断時は journal を残して `recover` を実行し、隔離された内容を復旧します。部分復旧で保留マーカーが付いた単位は、完全な `hydrate` または `verify` で照合してから運用に戻します。[退避の検証条件](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md#verification-and-exclusion)・[journal と復旧](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/README.md#journals-and-recovery)
 
 `d_capacity` は Windows の物理 D: の空きを測り、既定 **20 GiB** を下回ると queue・dispatcher・agent の新規起動を止めます。稼働中の処理は継続し、`storage_tier` の定期 cycle も起動できます。退避対象の判断には上記のミラーと安全検査を使います。[物理 D: の起動判定](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/d_capacity/README.md)
+
+## 出典・関連ページ
+
+- [導入ガイド](https://github.com/Motoki0705/tennis-lab/blob/main/docs/installation/README.ja.md)
+- [ライセンスと出典](https://github.com/Motoki0705/tennis-lab/blob/main/LICENSES.ja.md)
+- [出力規約](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/OUTPUTS.md)
+- [配置構成](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/storage_tier/config.toml)
+- [研究モデル・基盤リファレンスの索引](Research-and-Infra-Overview)

@@ -1,15 +1,5 @@
 # 正式レビュー・自動進行・Merge Gate・記録専用PR
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | PRの受入、major対応、CI待ち、マージ後確認を担う親 |
-| **検索キーワード** | `review-request`, `approve`, `major`, `progression`, `merge-continue`, `AGENT_AUTO_MERGE`, `merge-knowledge`, `#1863` |
-| **正本ファイル** | [レビューとマージ](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/review.md), [正式レビューの自動進行](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/review/README.md), [モデル設定](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/agents.conf), [#1863の比較記録](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/review_evaluation/000015-group-i1863-review-model-comparison-20261111.md) |
-
-> ← [Pillar IV: AI 運用基盤 全体像・モデル配置・人間関与ポイントへ戻る](AI-Ops-Overview)
-
----
-
 ## 正式レビューは有効な結果を1回確定する
 
 親はワーカーの終了と回収を確かめ、対象PRのclosing対象・branch・HEADを原要件と照合する。`review-request --prs` に元の指示と現HEADの検証証拠を渡す。複数PRを一組にできるが、各PRの正式レビューは有効な `approve` または `major` の1回で確定し、同じ依頼の再送は保存済みrunを返す。[依頼前の確認](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/review.md#依頼する前に)
@@ -88,3 +78,11 @@ PR本文の `## 実行証拠` の直下には `json` ブロックを一つ置く
 ```
 
 専用経路は `Knowledge library` のPR runにある検査artifactを、PR番号・現HEAD・最新の比較元・テスト用マージcommit・runとattemptまで照合してマージする。mainが動いたときは新しい比較元で検査を待つ。実装が混在した場合は、専用controllerの停止と未送信を確かめて予約を `transferred` とし、正式レビューへ引き継ぐ。マージ後は通常経路と同様にmain CIとIssue状態を確かめる。[記録専用CI](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/README.md#ナレッジ記録専用prのci)、[記録専用の進行実装](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/review/knowledge_progression.py)、[監査ログの限定merge](Communication-Visibility-and-Audit-Logs)
+
+## 出典・関連ページ
+
+- [レビューとマージ](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/parent-session/references/review.md)
+- [正式レビューの自動進行](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/review/README.md)
+- [モデル設定](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/ops/lib/agents.conf)
+- [#1863の比較記録](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/nodes/review_evaluation/000015-group-i1863-review-model-comparison-20261111.md)
+- [AI 運用基盤の全体像](AI-Ops-Overview)

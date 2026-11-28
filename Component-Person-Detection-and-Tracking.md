@@ -1,12 +1,6 @@
 # 人物検出・2D姿勢・追跡・選手選別（コンポーネント詳細）
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 開発者・人物系モデルの改善・デバッグ担当者 |
-| **検索キーワード** | `player_detection`, `person_tracking`, `DINO`, `#937`, `#964`, `ViTPose-H`, `CLIP-ReID`, `StrongSORT++`, `AFLink`, `GSI`, `court_linking`, `merge_duplicate_person_boxes` |
-| **正本ファイル** | [`src/tasks/player_detection/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/player_detection/README.md), [`src/tasks/person_tracking/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/person_tracking/README.md), [`strongsort_NOTICE.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/person_tracking/strongsort_NOTICE.md), [`court_linking.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/person_tracking/court_linking.py) |
-
-> ← [Pillar I: 標準パイプライン全体仕様へ戻る](Tennis-Scene-Pipeline-Overview)
+標準の人物観測は、全画面の COCO DINO で人物を検出し、2D 姿勢と外観を追跡に使います。追跡後にコート座標上の滞在から選手候補を選びます。
 
 代替モデルの比較は [人物検出・統合モデル（ECPose）](Person-Detector-and-ECPose-Comparison) と [Top-down 2D pose](Top-Down-Pose-Model-Comparison) を参照してください。
 
@@ -17,12 +11,12 @@
 本ページは標準パイプラインの **ステージ 3〜8** をカバーします。
 
 ```mermaid
-flowchart LR
-    S3["3. person_detection\nCOCO DINO 全画面 (conf>=0.30)"] --> S4["4. person_pose_features\nViTPose-H (非クリップ17点)"]
-    S4 --> S5["5. person_appearance_features\nCLIP-ReID ViT-B/16 (1280d)"]
-    S5 --> S6["6. person_tracking\nStrongSORT++ + pose/CLIP + AFLink"]
-    S6 --> S7["7. player_selection\ncourt_linking (コート滞在選別)"]
-    S7 --> S8["8. pose_estimation\n採用選手pose抽出整列"]
+flowchart TD
+    S3["3. person_detection<br/>COCO DINO 全画面 (conf>=0.30)"] --> S4["4. person_pose_features<br/>ViTPose-H (非クリップ17点)"]
+    S4 --> S5["5. person_appearance_features<br/>CLIP-ReID ViT-B/16 (1280d)"]
+    S5 --> S6["6. person_tracking<br/>StrongSORT++ + pose/CLIP + AFLink"]
+    S6 --> S7["7. player_selection<br/>court_linking (コート滞在選別)"]
+    S7 --> S8["8. pose_estimation<br/>採用選手pose抽出整列"]
 ```
 
 ---
@@ -33,10 +27,23 @@ flowchart LR
 
 当初は「テニス選手だけを直接検出する DINO ファインチューニング（`#937`）」を検証しましたが、ドメイン外の遠方選手で致命的な欠損が露呈し、**2026-09-29 の `#964` ユーザー判断**で「全人物を COCO 事前学習 DINO で漏れなく拾い、下流のコート座標滞在で選手を選別する」設計へ転換しました。
 
-| 手法 | `chat-player-v1` val 成績 | Meiji 実動画（20,558 units）での挙動 | 結論 |
-|---|---|---|---|
-| **専用 FT DINO (`#937`: `chat-player-v1-e8-best-pr937.pth`)** | mAP50 **`0.945`**, F1 **`0.942`**（圧倒的） | 遠方選手を **3,517 / 20,558 units 欠損**（うち遠方側 3,489、cam0 単独 2,659、IoU=0 が 3,354：`player_detection/000004`）。高解像度化（2880px, `000005`）は VRAM/計算時間破綻で中止。 | **既定不採用**（明示 checkpoint override 専用として維持） |
-| **COCO 事前学習 DINO（`#964` 現行既定）** | mAP50 `0.780`, F1 `0.382`（観客も検出） | ROI 制限なし全画面（`conf>=0.30`, `800/1333`）で **`19,843 / 20,558` units・`8/8` IDs 保持**。下流選別後の非選手混入は **`3 / 4,454`**（`person_tracking/000005`–`000006`）。 | **現行既定採用**（`dino/checkpoint0029_4scale_swin.pth`） |
+**`chat-player-v1` val**
+
+| 手法 | mAP50 ↑ | F1 ↑ |
+|---|---:|---:|
+| 専用 FT DINO | **`0.945`** | **`0.942`** |
+| COCO DINO | `0.780` | `0.382` |
+
+val では専用 FT DINO が大きく上回りました。COCO DINO は観客も検出します。
+
+**Meiji 実動画（20,558 units）**
+
+- **専用 FT DINO（`#937`、`chat-player-v1-e8-best-pr937.pth`）**
+  - 遠方選手を **3,517 / 20,558 units 欠損**（うち遠方側 3,489、cam0 単独 2,659、IoU=0 が 3,354、`player_detection/000004`）。
+  - 高解像度化（2880px、`000005`）は VRAM と計算時間の制約で中止。既定には採用せず、明示 checkpoint override 専用として維持しました。
+- **COCO 事前学習 DINO（`#964`）**
+  - ROI 制限なし全画面（`conf>=0.30`、`800/1333`）で **`19,843 / 20,558` units・`8/8` IDs 保持**。
+  - 下流選別後の非選手混入は **`3 / 4,454`**（`person_tracking/000005`–`000006`）。`dino/checkpoint0029_4scale_swin.pth` を現行既定に採用しました。
 
 ### 2.2 重複 box 統合（`merge_duplicate_person_boxes: false`）
 
@@ -61,11 +68,15 @@ flowchart LR
 
 `person_tracking/000006`–`000013` では、BoT-SORT・Deep OC-SORT+pose・StrongSORT++・外観エンコーダ（CLIP-ReID vs SOLIDER-REID）・Native KPR・ハイブリッド 2 種を同一検出入力上で比較しました。
 
-| 検討要素 | 主な観察・数値（`person_tracking/000006`–`000013`） | 採否判断 |
-|---|---|---|
-| **トラッカー本体** | 指標ごとに優位が入れ替わり一律の勝者はない（Pair F1 では Deep OC-SORT+pose/CLIP `0.9676` が上回る場面あり）。**`strongsort_pp_pose`**（NSA Eq.9, `pose_weight=0.15`, AFLink, GSI 別 mask 保持）が **raw IDF1 `0.9554` / group IDF1 `0.9699` / 12/12 完走**で最もバランス良く安定。 | **`strongsort_pp_pose` 採用**（CC BY 4.0 論文からの独立再実装・GPL 非依存） |
-| **外観エンコーダ** | CLIP-ReID と SOLIDER-REID / Native KPR を比較し、後段 `player_association` とも共通利用できる **CLIP-ReID ViT-B/16** を採用。 | **`clipreid_vitb16_market1501` 採用** |
-| **補間（GSI）の扱い** | 補間 box は実検出と明確に分離した mask で保持し、無観測フレームの人物に実観測由来の 3D 権限を与えない。 | **別 mask 保持を採用** |
+- **トラッカー本体**
+  - 指標ごとに優位が入れ替わり一律の勝者はない（Pair F1 では Deep OC-SORT+pose/CLIP `0.9676` が上回る場面あり）。**`strongsort_pp_pose`**（NSA Eq.9, `pose_weight=0.15`, AFLink, GSI 別 mask 保持）が **raw IDF1 `0.9554` / group IDF1 `0.9699` / 12/12 完走**で最もバランス良く安定。
+  - **`strongsort_pp_pose` 採用**（CC BY 4.0 論文からの独立再実装・GPL 非依存）。
+- **外観エンコーダ**
+  - CLIP-ReID と SOLIDER-REID / Native KPR を比較し、後段 `player_association` とも共通利用できる **CLIP-ReID ViT-B/16** を採用。
+  - **`clipreid_vitb16_market1501` 採用**。
+- **補間（GSI）の扱い**
+  - 補間 box は実検出と明確に分離した mask で保持し、無観測フレームの人物に実観測由来の 3D 権限を与えない。
+  - **別 mask 保持を採用**。
 
 > [!CAUTION]
 > **`AFLink_epoch20.pth` のライセンス注意点**: コード自体は CC BY 4.0 論文から再実装して GPL-3.0 依存を切り離していますが、上流配布重み `AFLink_epoch20.pth` の利用条件は一次資料で未確認です。2026-09-30 / 2026-10-19 の人間判断により、**研究用途の暫定利用のみ・再配布禁止**として運用しています（正本: [`LICENSES.ja.md`](https://github.com/Motoki0705/tennis-lab/blob/main/LICENSES.ja.md)）。また `DatasetTrackingConfig`（データ構築用プロファイル）では `pose_weight = 0` です。
@@ -83,3 +94,11 @@ flowchart LR
 
 > [!NOTE]
 > `court_linking.py` の各種閾値は 4 件のシングルス dev クリップから調整されたルールであり、汎用的な会場セグメンテーションモデルではありません。ダブルスの実データにおける定量精度（IDF1 / pair F1）は未検証です。
+
+## 出典・関連ページ
+
+- 選手検出。 [`src/tasks/player_detection/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/player_detection/README.md)
+- 人物追跡。 [`src/tasks/person_tracking/README.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/person_tracking/README.md)
+- StrongSORT++ の出典とライセンス。 [`strongsort_NOTICE.md`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/person_tracking/strongsort_NOTICE.md)
+- コート滞在による選手選別。 [`court_linking.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/person_tracking/court_linking.py)
+- 標準経路での人物観測の位置づけ。 [標準パイプライン全体仕様（Pillar I）](Tennis-Scene-Pipeline-Overview)

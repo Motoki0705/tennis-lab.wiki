@@ -1,15 +1,5 @@
 # `knowledge/` 実験知識ベースと注釈運用基盤
 
-| 項目 | 内容 |
-|---|---|
-| **想定読者** | 実験結果・採用重みの根拠を探す研究者、データ収集・レビュー・継続学習を運用する開発者 |
-| **検索キーワード** | `knowledge/`, `summary_impact`, `kg_query.py`, `deployments.yaml`, `artifact-manifest.json`, `citation_map`, `prediction_preview`, `LocalAnnotationController` |
-| **正本ファイル** | [ライブラリの保存規約](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/README.md), [実験記録スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/knowledge-control/SKILL.md), [統合注釈 CLI](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/annotation/README.md), [注釈運用スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/annotation-workflow/SKILL.md) |
-
-> ← [Pillar VI: 研究モデル・基盤リファレンス入口へ戻る](Research-and-Infra-Overview)
-
----
-
 ## 現在の判断・過去の経緯・実測の読み分け
 
 `knowledge/` は研究の実測、判断とその変化、関連研究を Git で共有するライブラリです。執筆時点では16トピック（active 15、retired 1）に run / group ノードが **725件**あります。廃止した `ball_refiner` は履歴として読み、後継は `ball_refiner_3d` です。標準 pipeline の現行ボール検出重みの根拠には、旧トピックのノードも参照されています。[トピック登録簿](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/registry/tasks.yaml)・[配備登録簿](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/registry/deployments.yaml)
@@ -100,3 +90,11 @@ flowchart TD
 | コード更新（Web キャンペーン） | 所有 job の停止・終了を確認し、修正版を検証・commit して `code-update` を実行する。同じ plan・scope と検証記録を結び、新しい runtime の receipt で続ける。 |
 
 `code-update` は通常の Web キャンペーンの `Runtime` に対するコマンドです。白紙注釈の `LocalAnnotationRuntime` で使える操作は `run` / `tick` / `status` / `recover` / `resume-budget` / `report` です。[Web のコード更新手順](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/annotation/README.md#不具合修正後に同じcampaignを続ける)・[白紙 runtime の CLI 分岐](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/annotation/local_cli.py)
+
+## 出典・関連ページ
+
+- [ライブラリの保存規約](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/README.md)
+- [実験記録スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/knowledge-control/SKILL.md)
+- [統合注釈 CLI](https://github.com/Motoki0705/tennis-lab/blob/main/src/tasks/annotation/README.md)
+- [注釈運用スキル](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/skills/annotation-workflow/SKILL.md)
+- [研究モデル・基盤リファレンスの索引](Research-and-Infra-Overview)
