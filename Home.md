@@ -18,8 +18,7 @@ _（この節は執筆中です）_
 2. 3Dシーンを、ポイント・ショット・得点といった試合の事実と統計に変え、データベースに保存する。
 3. データベースを、選手が試合をふり返るWebと、VLMの学習データに使う。
 
-1と2を合わせて **tennis-scene** と呼びます。3は、その結果を使う側です。
-全体の流れは [tennis-sceneの全体像](Tennis-Scene-Overview) にまとめています。そこから各層のページへ進めます。
+1と2を合わせて **tennis-scene** と呼びます。3は、その結果を使う側です。全体の流れは [tennis-sceneの全体像](Tennis-Scene-Overview) にまとめています。そこから各層のページへ進めます。
 
 - [tennis-sceneの全体像](Tennis-Scene-Overview)
   - [scene抽出層](Scene-Extraction-Layer)：動画から3Dシーンを取り出す

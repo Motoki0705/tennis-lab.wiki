@@ -2,26 +2,25 @@
 
 [Home](Home) › tennis-sceneの全体像
 
-tennis-sceneは、テニスの試合動画を「コートの上で何が起きたか」を表すデータに変える仕組みです。
-動画から3Dシーンを取り出す **scene抽出層** と、3Dシーンを試合の事実と統計に変える **analysis層** の2層でできています。
-analysis層の結果（構造化データ・データベース）は、**web** と **VLMのデータセット** で使います。
+tennis-sceneは、テニスの試合動画を「コートの上で何が起きたか」を表すデータに変える仕組みです。動画から3Dシーンを取り出す **scene抽出層** と、3Dシーンを試合の事実と統計に変える **analysis層** の2層でできています。analysis層の結果（構造化データ・データベース）は、**web** と **VLMのデータセット** で使います。
 
 ## パイプライン
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"wrappingWidth": 280}}}%%
+flowchart TD
     V(["試合の動画<br>同期した複数の固定カメラ"])
     subgraph TS["tennis-scene"]
         direction LR
-        SE["scene抽出層<br>動画から<br>3Dシーンを取り出す"]
-        AN["analysis層<br>3Dシーンを<br>試合の事実と統計に変える"]
+        SE["scene抽出層<br>動画から3Dシーンを取り出す"]
+        AN["analysis層<br>3Dシーンを試合の事実と統計に変える"]
         SE -- "ラリーごとの3Dシーン" --> AN
     end
     DB[("構造化データ<br>データベース")]
     WEB["web<br>選手が試合をふり返る"]
-    VLM["VLMのデータセット<br>映像と言葉を結ぶ<br>学習データ"]
-    V --> SE
-    AN --> DB
+    VLM["VLMのデータセット<br>映像と言葉を結ぶ学習データ"]
+    V --> TS
+    TS --> DB
     DB --> WEB
     DB --> VLM
     click SE "https://github.com/Motoki0705/tennis-lab/wiki/Scene-Extraction-Layer" "scene抽出層へ"

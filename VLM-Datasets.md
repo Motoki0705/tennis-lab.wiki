@@ -2,8 +2,7 @@
 
 [Home](Home) › [tennis-sceneの全体像](Tennis-Scene-Overview) › VLMのデータセット
 
-VLM（Vision-Language Model、映像と言葉を一緒に扱うモデル）にテニスの映像を理解させるための、学習・評価データです。
-[analysis層](Analysis-Layer) が確定した事実を「映像についての質問と答え」に変えます。人が1問ずつ作らなくても、試合のデータから教師データを作れます。
+VLM（Vision-Language Model、映像と言葉を一緒に扱うモデル）にテニスの映像を理解させるための、学習・評価データです。[analysis層](Analysis-Layer) が確定した事実を「映像についての質問と答え」に変えます。人が1問ずつ作らなくても、試合のデータから教師データを作れます。
 
 ## 入力と出力
 
@@ -15,8 +14,9 @@ VLM（Vision-Language Model、映像と言葉を一緒に扱うモデル）に�
 ## 処理の流れ
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 280}}}%%
 flowchart TD
-    DB[("analysis層の<br>データベース")]
+    DB[("analysis層のデータベース")]
     V(["試合の映像"])
     READ["1. 事実を読む<br>事実台帳と採否の方針"]
     Q["2. 設問を組み立てる<br>12種類の質問と答え"]

@@ -2,8 +2,7 @@
 
 [Home](Home) › [tennis-sceneの全体像](Tennis-Scene-Overview) › web
 
-webは、[analysis層](Analysis-Layer) のデータベースを、選手が自分の試合をふり返る画面として届けます。
-招待された選手が、試合の流れ、強みと課題、配球、各ポイントの映像をブラウザで見られます。
+webは、[analysis層](Analysis-Layer) のデータベースを、選手が自分の試合をふり返る画面として届けます。招待された選手が、試合の流れ、強みと課題、配球、各ポイントの映像をブラウザで見られます。
 
 ## 入力と出力
 
@@ -15,11 +14,12 @@ webは、[analysis層](Analysis-Layer) のデータベースを、選手が自�
 ## 構成
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"wrappingWidth": 280}}}%%
+flowchart TD
     U(["選手のブラウザ"])
     FE["フロントエンド<br>選手向けの画面"]
-    API["API<br>保存済みの<br>分析データを読む"]
-    DB[("analysis層の<br>データベース")]
+    API["API<br>保存済みの分析データを読む"]
+    DB[("analysis層のデータベース")]
     MEDIA[("ポイントの映像")]
     U --> FE
     FE -- "認証付きの接続" --> API
