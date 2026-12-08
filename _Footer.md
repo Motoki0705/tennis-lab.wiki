@@ -1,2 +1,0 @@
----
-**Tennis-Lab Wiki**（基準同期日: `2026-11-24`） | 正本: [Repository](https://github.com/Motoki0705/tennis-lab) · [`AGENTS.md`](https://github.com/Motoki0705/tennis-lab/blob/main/AGENTS.md) · [`knowledge/summary.md`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/summary.md) · [`deployments.yaml`](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/registry/deployments.yaml) · [`.agents/memory/SUMMARY.md`](https://github.com/Motoki0705/tennis-lab/blob/main/.agents/memory/SUMMARY.md) | 記述がコードと食い違った場合は本体リポジトリのコード・README が正本です。
