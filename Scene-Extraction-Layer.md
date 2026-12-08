@@ -69,4 +69,9 @@ flowchart TD
 | 3. 3D復元 | [`motion_alignment`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/motion_alignment/README.md) |
 | 4. シーンの組立と意味付け | [`ball_events`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/ball_events/README.md)、[`player_identity`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/player_identity/README.md) |
 
-各段階の詳細ページは、今後この下に追加します。
+## 詳細ページ
+
+| ページ | 内容 |
+|---|---|
+| [処理の詳細](Scene-Processing) | 部品ごとの入力・処理・出力と、欠測や停止になる条件。明治4カメラの試合で採用中の構成と、別の経路との違い |
+| [出力の詳細](Scene-Output) | 3Dシーンの配列、有効性の印と理由コード、ボールイベントと選手IDの形、保存場所、実例 |

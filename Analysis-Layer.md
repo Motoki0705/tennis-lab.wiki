@@ -88,4 +88,10 @@ analysis層は、多くの事実を確定させることよりも、確定した
 | 指標辞書 | [`metrics.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/metrics.py) |
 | データベースの表 | [`db/models.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/db/models.py) |
 
-各段階の詳細ページは、今後この下に追加します。
+## 詳細ページ
+
+| ページ | 内容 |
+|---|---|
+| [処理の詳細](Analysis-Processing) | 取り込みから統計までの各段階の入力・規則・出力と、入力の条件による違い |
+| [出力の詳細](Analysis-Output) | データベースの表、事実台帳の1記録の形、指標辞書と統計の1セルの形、読み出し方 |
+| [保留基準](Analysis-Hold-Criteria) | 事実の種類ごとの確定の条件、主題別の基準と閾値、保留の連鎖、保留の予測を使うかどうかの方針、実測、理由コードの全一覧 |
