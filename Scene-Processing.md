@@ -103,7 +103,7 @@ flowchart TD
 | | 試合全体で1回決める（動画共有） | クリップごとに決める |
 |---|---|---|
 | 考え方 | 固定カメラなので、試合の全クリップの証拠をまとめて判定する | そのクリップの観測だけで判定する |
-| クリップ単独で決まらないとき | 試合全体の判定を使い、その旨を警告に残す。1コマンドの入口では停止する | そのクリップは理由つきで停止する |
+| クリップ単独で決まらないとき | 試合全体の判定を使い、その旨を警告に残す。1コマンドの入口では、証拠が足りない場合だけこの扱いにし、観測がどの向きにも合わない場合は停止する | そのクリップは理由つきで停止する |
 | クリップ単独の結果が試合全体と矛盾するとき | そのクリップは失敗にする | — |
 
 **コートの向きを決めない条件**
@@ -231,4 +231,4 @@ flowchart TD
 | 人物モデルの選択、TensorRT | [`pipeline` README「人物モデルの選択」](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/README.md#人物モデルの選択)、[「TensorRT FP16」](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/pipeline/README.md#tensorrt-fp16) |
 | 選手IDの連結 | [`tennis_scene` README](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/README.md#動画内の匿名選手id連結) |
 
-このページは、本体リポジトリのコミット `222cf5bdc`（2026-12-21）の内容に基づきます。`match_001` で採用中の構成と実績は、2026-12-08 に作った3Dシーンの記録です。
+このページは、本体リポジトリのコミット `f63feed63`（2026-12-23）の内容に基づきます。`match_001` で採用中の構成と実績は、2026-12-08 に作った3Dシーンの記録です。

@@ -75,10 +75,12 @@ analysis層は、多くの事実を確定させることよりも、**確定し�
 
 | 番号 | 保留になる場合 | 基準 |
 |---|---|---|
-| C1 | 選手IDの対応に、IDのない区間、保留された照合、解決済みのIDがない行がある | 固定した対応表の状態に従う |
+| C1 | 選手IDの対応に、IDのない区間、または解決済みのIDがない行がある | 固定した対応表の状態に従う |
 | C2 | コート上の顔ぶれが足りない、続く時間が短い、または各人に一意のIDがない | 各側に決まった人数の別々の選手が、ネットから0.35 m以上離れて、0.25秒以上（かつ2フレーム以上）いること。0.25秒以内の途切れは、同じ顔ぶれで、秒速12 mでもネットまで往復できない場合だけつなぐ |
 | C3 | ペアをA/Bに対応付けられない。または対応付けた側が、観測した側と矛盾する | その区間を覆うペアがちょうど1つあり、チームが解決済みで、側が一致すること |
 | C4 | A/Bを決める基準点がない、基準点の票が割れる、顔ぶれが矛盾する | 関係する基準点が1つ以上あり、顔ぶれごとに票が一致すること |
+| C5 | 自動の選手ID付けで、比べられる外観がない、最良の照合が弱い、同じクリップの別の選手に取られた、次点との差が小さい、または登録済みの選手の集まりに入らない | 1対1の対応で、スコアと次点との差が設定の下限以上であること。または、登録済みの選手を含む集まりに入ること |
+| C6 | 評価用の人物IDで、同じIDが複数の追跡に付く、観測したフレームにIDがない、または追跡の観測がない | 1つのIDが、その追跡の観測した全フレームを支え、ほかの追跡に付いていないこと |
 
 基準点は、確定したスコアが示すサーバーと、確かなサーブの注釈が示すサーブの側を突き合わせたものです。
 
@@ -111,8 +113,9 @@ analysis層は、多くの事実を確定させることよりも、**確定し�
 
 | 番号 | 保留になる場合 | 基準 |
 |---|---|---|
-| F1 | 位置のサンプルに、有効な選手、ID、ペア、コートの側のどれかがない | 有効な3Dの観測と、一意のIDとコートの側が必要 |
+| F1 | 位置のサンプルに、有効な選手、ID、ペア、ペアのA/B、コートの側のどれかがない | 有効な3Dの観測と、一意のID・ペア・チーム・コートの側が必要 |
 | F2 | 接触の時刻の幅の中で、立ち位置の区分が変わる、または観測が欠ける | 接触のフレーム ± 時刻の幅の全体が、同じID・同じペア・同じ区分で覆われること。区分の境界は、サービスライン（ネットから6.40 m）とベースライン（11.885 m） |
+| F3 | シーンに4人分の追跡がない。または接触の時点で、1つのチームが両側に、または両チームが同じ側にいることになる | 追跡がちょうど4人分あり、2つのチームが反対側にいること |
 
 ### G. ポイントの終わり方
 
@@ -130,10 +133,13 @@ analysis層は、多くの事実を確定させることよりも、**確定し�
 | H2 | ポイントの始まりがない、根拠が弱い、または何本目かを決めるには映像の始まりが遅い | 根拠のあるサーブがあること。始まりが写っていない場合は、0.5秒の前置きがあること |
 | H3 | 1本目のフォルトやレットの後に、必要なやり直しがない。またはサーブを直接ボレーした場面で、ネットに触れたかを確かめられない | 1本目のフォルトの後の2本目、レットの後のやり直し、ネット接触を裏付ける根拠があること |
 | H4 | 観測したサーブややり直しに、結果を決める根拠がない | サービスの判定には、該当する飛行・接触・着弾の根拠が必要 |
-| H5 | 前の試行が決まらず、番号を付けられない。または重なったクリップの観測が食い違う | 前の番号・結果・やり直しの根拠から、続き方が1つに決まること |
+| H5 | 前の試行が決まらず、番号を付けられない。または重なったクリップの観測が食い違う、時刻が曖昧で同じサーブか区別できない | 前の番号・結果・やり直しの根拠から、続き方が1つに決まること。まとめる観測は、どの2つの時刻の差も、それぞれのクリップの半フレーム分の合計以内であること |
 | H6 | サーブの事実に、保存済みの値がない。または幾何の「イン」の予測が、確定した2本目と矛盾する | 番号か結果が分かっていて、確定した試行と整合すること |
 | H7 | 人のレビューで、サーブの番号や結果を確かめられない | 番号が分かっている、または結果に独立した根拠があること |
 | H8 | 人のレビューのサーブに、引用する観測がない、根拠と矛盾する、または結果が「不明」と記録されている | 対応する接触と、根拠のある1つの結果があること |
+| H9 | 注釈から導くサーブで、サーブの注釈が不確か、結果を決めるイベントがない・不確か・途中に欠測がある、または有効なサーブと言えない | 確かなサーブから、確かなネットフォルト、レット、または1回のバウンド後の相手の返球までが、観測で覆われていること |
+| H10 | 注釈から導くサーブで、サーブがプレーの後にある、番号やサーブ側が1つに決まらない、確定したポイントと矛盾する、または間に別のイベントが入る | 試行の順序が1つに決まり、すべての結果、サーブ側、確定したポイントと整合すること |
+| H11 | 系列の推定で、選んだ経路が、観測したサーブの判定や返球と食い違う。または接触の時刻が重なり、順序が決まらない | 観測した判定と返球が経路と一致し、接触の順序が1つに決まること |
 
 ### I. ポイントの対応・スコア・系列
 
@@ -146,6 +152,7 @@ analysis層は、多くの事実を確定させることよりも、**確定し�
 | I5 | 系列やスコアの記録に、引用できるクリップ内の結果がない | クリップ内の結果が1つ以上保存されていること |
 | I6 | クリップが、自動のスコアにポイントを提供できない | 規則の系列から推定したポイントが必要 |
 | I7 | 「プレーが続いた」ことから、打球は有効だったと予測できる（ショットの結果） | 予測は出すが、確定には、結果に依存しない別の根拠が必要 |
+| I8 | サーブの試行がクリップ内の終わり方と矛盾する、または観測の切れ目にポイントがある。上流の原因としてだけ現れる | サーブの試行と整合する終わり方が、観測で覆われた範囲にあること |
 
 ### J. 人のレビューとの照合
 
@@ -153,6 +160,9 @@ analysis層は、多くの事実を確定させることよりも、**確定し�
 |---|---|---|
 | J1 | レビューが食い違う、原因を未確定のままにしている、または数えられない原因（`other`、`unknown`）を記録している | 勝者が整合し、根拠のある原因があること |
 | J2 | 人のレビューを、保存した系列のポイント、始まり、スコアに結び付けられない | 一意に結び付いたポイント、一致する始まり、整合するスコアがあること |
+| J3 | レビューに勝者がない。または、原因を採用するのに必要な、勝者がいたコートの側が分からない | 勝者が記録されていること。原因には、勝者がいた側も必要 |
+| J4 | レビューした終わり方が勝者の記録と矛盾する、勝者がいた側がスコアや系列と矛盾する、または原因が、系列で確定した原因と違う | 勝者、コートの側、原因が、分かっているすべての記録と一致すること |
+| J5 | レビューに対応する系列のポイントが、クリップにない、または2つ以上ある | クリップの系列のポイントが、ちょうど1つであること |
 
 ### K. 根拠の欠落
 
@@ -363,7 +373,7 @@ flowchart TD
 
 ## 理由コードの一覧
 
-事実台帳の保留と対象外の理由コードのうち、READMEの表に載っている184個の一覧です。番号は [主題別の基準](#主題別の基準) の行に対応します。
+事実台帳の保留と対象外の理由コードのうち、READMEの表に載っている215個の一覧です。番号は [主題別の基準](#主題別の基準) の行に対応します。
 
 <details>
 <summary>A. 接触の確かさ</summary>
@@ -393,10 +403,12 @@ flowchart TD
 
 | 番号 | 理由コード |
 |---|---|
-| C1 | `mixed_track_gap`、`low_margin`、`identity_unresolved` |
+| C1 | `mixed_track_gap`、`identity_unresolved` |
 | C2 | `court_roster_incomplete`、`court_roster_not_stable`、`global_identity_unresolved`、`duplicate_global_identity`、`pair_unresolved` |
 | C3 | `court_pair_unresolved`、`scoring_team_unresolved`、`court_side_team_conflict` |
 | C4 | `no_confirmed_scoring_anchor`、`conflicting_scoring_anchors`、`conflicting_match_rosters` |
+| C5 | `no_common_appearance`、`below_min_score`、`one_to_one_conflict`、`below_min_margin`、`no_anchored_cluster` |
+| C6 | `duplicate_gt_id_in_clip`、`unverified_observed_frames`、`no_selected_observations` |
 
 </details>
 
@@ -434,8 +446,9 @@ flowchart TD
 
 | 番号 | 理由コード |
 |---|---|
-| F1 | `player_not_observed`、`body_position_invalid`、`player_identity_unresolved`、`duplicate_player_identity`、`pair_assignment_unresolved`、`conflicting_pair_sides`、`court_end_unresolved`、`player_zone_unobserved` |
+| F1 | `player_not_observed`、`body_position_invalid`、`identity_map_unresolved`、`player_identity_unresolved`、`duplicate_player_identity`、`pair_assignment_unresolved`、`pair_side_unresolved`、`conflicting_pair_sides`、`court_end_unresolved`、`player_zone_unobserved` |
 | F2 | `event_timing_uncertainty_missing`、`timing_window_outside_clip`、`timing_window_position_missing`、`timing_window_crosses_zone`、`timing_window_crosses_identity_or_pair` |
+| F3 | `four_player_slots_unavailable`、`conflicting_team_ends` |
 
 </details>
 
@@ -459,10 +472,13 @@ flowchart TD
 | H2 | `point_start_unresolved`、`serve_not_observed`、`serve_contact_uncertain`、`serve_attempt_number_unknown`、`rule_serve_within_clip_lead_in`、`service_lead_in_unobserved` |
 | H3 | `first_fault_without_second_serve`、`service_let_without_replay`、`serve_volley_net_contact_unresolved` |
 | H4 | `serve_result_unknown`、`serve_result_unobserved`、`service_contacts_uncorroborated`、`replay_call_unobserved`、`replay_service_line_unconfirmed` |
-| H5 | `prior_serve_result_unresolved`、`prior_serve_number_unresolved`、`conflicting_prior_serve_evidence`、`overlapping_serve_evidence_conflict` |
+| H5 | `prior_serve_result_unresolved`、`prior_serve_number_unresolved`、`conflicting_prior_serve_evidence`、`overlapping_serve_evidence_conflict`、`ambiguous_serve_time_match` |
 | H6 | `serve_number_unknown`、`serve_number_unresolved`、`result_unresolved`、`geometry_first_serve_conflicts_with_confirmed_second` |
 | H7 | `gt_serve_number_unresolved`、`gt_serve_result_unobserved`、`terminal_gt_visual_serve_result_unknown` |
 | H8 | `terminal_gt_serve_observations_missing`、`terminal_gt_serve_evidence_unresolved`、`terminal_gt_serve_contact_missing`、`terminal_gt_serve_evidence_conflict`、`reviewed_serve_result_unknown` |
+| H9 | `serve_not_certain`、`outcome_not_annotated`、`outcome_gap_or_uncertain`、`legal_serve_not_established` |
+| H10 | `serve_after_live_play`、`contradictory_serve_sequence`、`serve_conflicts_with_confirmed_point`、`serve_restart_interrupted` |
+| H11 | `rejected_service_observation`、`contact_time_order_unresolved` |
 
 </details>
 
@@ -478,6 +494,7 @@ flowchart TD
 | I5 | `local_outcome_unobserved` |
 | I6 | `no_point_segment_detected`、`point_inference_requires_rule_stream`、`point_missing` |
 | I7 | `outcome_dependent_confirmation` |
+| I8 | `service_and_terminal_conflict`、`unobserved_point_in_gap` |
 
 </details>
 
@@ -488,16 +505,9 @@ flowchart TD
 |---|---|
 | J1 | `human_review_conflict`、`outcome_gt_winner_conflict`、`gt_terminal_cause_undetermined`、`terminal_cause_other`、`terminal_cause_unknown` |
 | J2 | `sequence_point_unresolved`、`sequence_opening_end_unresolved`、`sequence_opening_contact_mismatch`、`confirmed_score_unavailable`、`outcome_gt_score_mismatch`、`sequence_score_conflict` |
-
-READMEの表にはありませんが、人のレビューを結び付ける処理は、次のコードも使います。
-
-| 番号 | 理由コード | 意味 |
-|---|---|---|
-| J1 | `confirmed_winner_unavailable` | レビューの勝者が未確定 |
-| J1 | `outcome_gt_winner_end_unavailable` | 勝者がコートのどちら側にいたか未確定 |
-| J1 | `outcome_gt_terminal_winner_conflict`、`outcome_gt_winner_end_conflict` | 終わり方やコートの側が、勝者の記録と矛盾する |
-| J1 | `sequence_terminal_cause_conflict` | 終了原因が、系列推定で確定した原因と違う |
-| J2 | `sequence_point_missing`、`sequence_point_ambiguous` | 対応する系列のポイントがない、または1つに決まらない |
+| J3 | `confirmed_winner_unavailable`、`outcome_gt_winner_end_unavailable` |
+| J4 | `outcome_gt_terminal_winner_conflict`、`outcome_gt_winner_end_conflict`、`sequence_terminal_cause_conflict` |
+| J5 | `sequence_point_missing`、`sequence_point_ambiguous` |
 
 </details>
 
@@ -537,4 +547,4 @@ READMEの表にはありませんが、人のレビューを結び付ける処�
 | 打者の閾値 | [`hitter.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/hitter.py) |
 | 実測の出典 | [test の1回限りの採点](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-i3714-meiji-v6-test-scoring/README.md)、[保留の由来の照合](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-i3773-meiji-v6-fact-hold-origins/README.md)、[保留の採否](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-i3737-meiji-v6-fact-hold-policy/README.md) |
 
-このページは、本体リポジトリのコミット `222cf5bdc`（2026-12-21）の内容に基づきます。「明治の試合での実測」の値は 2026-12-08 の計測です。
+このページは、本体リポジトリのコミット `f63feed63`（2026-12-23）の内容に基づきます。「明治の試合での実測」の値は 2026-12-08 の計測です。
