@@ -36,7 +36,7 @@ clips/clip_NNN/scene/
 
 - **採用版は `scene.json` が決める。** 部品の結果は内容から決まるIDで保存し、上書きしません。`scene.json` が「いまどの版を使うか」を指します。
 - **依存をハッシュで辿れる。** 各部品の記述は、入力にした成果物、設定、モデルの重み、実装のSHA-256を持ちます。3Dシーンから元動画まで遡れます。
-- **試合全体を検証できる。** `python -m src.tennis_scene.match_manifest verify <試合フォルダ>` が、`manifest.json` と `SHA256SUMS` を照合します。
+- **試合全体を検証できる。** `python -m src.tennis_scene.match_manifest verify <試合フォルダ>` が、`manifest.json` と `SHA256SUMS` を照合します。終了原因のレビューを保存すると、そのファイルと、`SHA256SUMS` の該当する1行だけが変わります。
 
 読み込みは `src.tennis_scene.archive.load_scene_result(<クリップ>/scene)` を使います。チェックサムと依存の整合を確かめてから `SceneResult` を返します。
 
@@ -224,6 +224,13 @@ clips/clip_NNN/scene/
 
 7件とも確かさは `certain`、時刻の幅は±1フレームです。このクリップのフレーム100では、4人が Y=−11.8、−4.2、+1.5、+12.0 m 付近にいて、ボールは Y=+11.5 m、高さ3.8 mにあります（フレーム132のサーブの前）。
 
+## 1コマンドの入口で作った試合
+
+[試合を追加する流れ](Match-Build) のコマンドで作った試合も、保存場所と配列の形は同じです。値を読むときに、次の点が `match_001` と違います。
+
+- **ボールがない時間は欠測になる。** 最初のトスの前、フォルトから次のトスまで、ポイントが終わった後は、AIの注釈が `no_active_ball`（プレー中のボールがない）と記録し、ボールの3D位置を求めません。`match_001` の注釈にはこの状態がないので、ボールの有効な割合は比べられません。同じ `clip_000` の356フレームのうち、3D位置があるのは、`match_001` では全フレーム、このコマンドで作った確認用の試合では263フレームです（[2026-12-09 の記録](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-i3786-combined-full/README.md)）。
+- **全クリップが評価用（`test`）の扱いになる。** 学習用のクリップは設けません。
+
 ## 対応するコード
 
 | 内容 | 正本 |
@@ -236,4 +243,4 @@ clips/clip_NNN/scene/
 | 配置の理由コード | [`motion_alignment/temporal.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/motion_alignment/temporal.py) |
 | 選手IDの対応表 | [`player_identity`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/player_identity/README.md) |
 
-このページは、本体リポジトリのコミット `a213f7787`（2026-12-08）の内容に基づきます。
+このページは、本体リポジトリのコミット `222cf5bdc`（2026-12-21）の内容に基づきます。「実例」の値は、2026-12-08 に作った3Dシーンの集計です。

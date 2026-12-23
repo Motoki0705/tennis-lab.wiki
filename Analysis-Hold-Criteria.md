@@ -22,7 +22,7 @@ analysis層は、多くの事実を確定させることよりも、**確定し�
 
 | 項目 | 内容 |
 |---|---|
-| `hold_reason` | 保留の理由コード。このページ末尾に全コードの一覧がある |
+| `hold_reason` | 保留の理由コード。このページ末尾に一覧がある |
 | `prediction` | 第1候補の予測。値、出どころ、スコアと次点との差（あれば） |
 | `prediction_missing_reason` | 予測も出せないときの理由（候補がない、候補が同点、系列との対応がない、など） |
 | `chain` | `root`：自分の根拠不足による保留。`inherited`：依存する上流の事実が保留なので保留 |
@@ -112,7 +112,7 @@ analysis層は、多くの事実を確定させることよりも、**確定し�
 | 番号 | 保留になる場合 | 基準 |
 |---|---|---|
 | F1 | 位置のサンプルに、有効な選手、ID、ペア、コートの側のどれかがない | 有効な3Dの観測と、一意のIDとコートの側が必要 |
-| F2 | 接触の時刻の幅の中で、立ち位置の区分が変わる、または観測が欠ける | 接触のフレーム ± 時刻の幅の全体が、同じID・同じペア・同じ区分で覆われること |
+| F2 | 接触の時刻の幅の中で、立ち位置の区分が変わる、または観測が欠ける | 接触のフレーム ± 時刻の幅の全体が、同じID・同じペア・同じ区分で覆われること。区分の境界は、サービスライン（ネットから6.40 m）とベースライン（11.885 m） |
 
 ### G. ポイントの終わり方
 
@@ -247,9 +247,11 @@ flowchart TD
 
 「棄却」の群の予測、train に現れなかった群の予測、予測のない保留は、どの読み出しにも入りません。読み出した記録は、元の状態（確定か保留か）と、採用の根拠（確定、方針による採用、推定、未検証の推定）を持ち続けます。下流の事実は、上流が採用されても自動では採用されません。下流自身の予測と、下流の群の扱いが必要です。
 
+この3通りは、事実台帳の記録の読み出し方です。統計の [最善推定](Analysis-Best-Estimate) は、これとは別の仕組みです。実測の正解率ではなく、保留の理由ごとに決めた規則で値を埋めます。
+
 ## 統計での扱い
 
-統計は、厳格な読み出し（確定だけ）を入力にします。そのうえで、値の確かさを4種類に分けて保存します。
+統計の既定の読み方は厳格で、確定した事実だけを値に入れます。そのうえで、値の確かさを4種類に分けて保存します。
 
 | 種類 | 使う場面 |
 |---|---|
@@ -264,9 +266,15 @@ flowchart TD
 
 保留の方針を統計に渡すと、方針が認めた保留の予測も入れた「実用の推定」を、厳格な値と並べてセルに保存します。厳格な値は変わりません。
 
+厳格では、保留を1つでも含むセルが多く残ります。そこで、保留を規則で埋めて数字を出す [最善推定](Analysis-Best-Estimate) を、別の世代の統計として作れます。確定の条件と台帳の保留は、最善推定を作っても変わりません。
+
+統計のセルが持つ保留理由は、`contact_not_certain`（確かでない打球）や `shot_role_unknown`（打球の役割が決まらない）のように、統計の数え方に合わせた別の語彙を含みます。このページ末尾の一覧は、事実台帳の理由コードです。
+
 ## 明治の試合での実測
 
 明治の1試合（69クリップ：train 47、val 11、test 11）での結果です。2026-12-08 に、試合フォルダへの移行前の同じ試合のデータで計測しました。方針は train から作り、閾値は「採用90%以上、棄却70%未満、最小10件」です。
+
+2026-12-20 に人のレビューが32ポイント分加わり、厳格で採用する終了原因が26件から58件に増えたため（[記録](https://github.com/Motoki0705/tennis-lab/issues/4505#issuecomment-7889457414)）、現在の入力で数え直すと、レビュー済み系列の値はこの節の表と一致しない可能性があります。
 
 ### 確定と保留の件数と正しさ
 
@@ -294,7 +302,7 @@ flowchart TD
 | 自動 | 教師 | 687 | 298 | 2 |
 | 自動 | 実用 | 708 | 306 | 3 |
 
-教師の読み出しの誤り2件は、両方の条件とも、同じ1ポイントの得点前と得点後のスコアです。前のポイントの不確かさが伝わった保留（`score_uncertainty_propagated`）を、方針が採用した中から出ました。スコアは、1ポイントの誤りが複数の記録に及びます。
+教師の読み出しの誤り2件は、どちらの条件でも、1つのポイントの得点前と得点後のスコアです（ポイントは条件ごとに別です）。前のポイントの不確かさが伝わった保留（`score_uncertainty_propagated`）を、方針が採用した中から出ました。スコアは、1ポイントの誤りが複数の記録に及びます。
 
 ### 方針が「採用」にした群
 
@@ -355,7 +363,7 @@ flowchart TD
 
 ## 理由コードの一覧
 
-保留と対象外の理由コードの全一覧です。番号は [主題別の基準](#主題別の基準) の行に対応します。
+事実台帳の保留と対象外の理由コードのうち、READMEの表に載っている184個の一覧です。番号は [主題別の基準](#主題別の基準) の行に対応します。
 
 <details>
 <summary>A. 接触の確かさ</summary>
@@ -481,6 +489,16 @@ flowchart TD
 | J1 | `human_review_conflict`、`outcome_gt_winner_conflict`、`gt_terminal_cause_undetermined`、`terminal_cause_other`、`terminal_cause_unknown` |
 | J2 | `sequence_point_unresolved`、`sequence_opening_end_unresolved`、`sequence_opening_contact_mismatch`、`confirmed_score_unavailable`、`outcome_gt_score_mismatch`、`sequence_score_conflict` |
 
+READMEの表にはありませんが、人のレビューを結び付ける処理は、次のコードも使います。
+
+| 番号 | 理由コード | 意味 |
+|---|---|---|
+| J1 | `confirmed_winner_unavailable` | レビューの勝者が未確定 |
+| J1 | `outcome_gt_winner_end_unavailable` | 勝者がコートのどちら側にいたか未確定 |
+| J1 | `outcome_gt_terminal_winner_conflict`、`outcome_gt_winner_end_conflict` | 終わり方やコートの側が、勝者の記録と矛盾する |
+| J1 | `sequence_terminal_cause_conflict` | 終了原因が、系列推定で確定した原因と違う |
+| J2 | `sequence_point_missing`、`sequence_point_ambiguous` | 対応する系列のポイントがない、または1つに決まらない |
+
 </details>
 
 <details>
@@ -515,7 +533,8 @@ flowchart TD
 | 保留の方針と読み出し | [`analytics` README（Freeze a hold policy）](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/README.md#freeze-a-hold-policy-and-read-facts)、[`facts/policy.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/facts/policy.py) |
 | スコアの連鎖の扱い | [`analytics` README（Restore scores in Auto）](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/README.md#restore-scores-in-auto) |
 | 統計の値の種類と区間 | [`analytics` README（Regenerate statistics）](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/README.md#regenerate-statistics-and-inspect-a-cell)、[`statistics_confirmation.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/statistics_confirmation.py) |
+| 最善推定の規則 | [`analytics` README（Best estimates）](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/README.md#best-estimates-and-hold-counts) |
 | 打者の閾値 | [`hitter.py`](https://github.com/Motoki0705/tennis-lab/blob/main/src/tennis_scene/analytics/hitter.py) |
 | 実測の出典 | [test の1回限りの採点](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-i3714-meiji-v6-test-scoring/README.md)、[保留の由来の照合](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-i3773-meiji-v6-fact-hold-origins/README.md)、[保留の採否](https://github.com/Motoki0705/tennis-lab/blob/main/knowledge/runs/run-i3737-meiji-v6-fact-hold-policy/README.md) |
 
-基準と閾値は、本体リポジトリのコミット `a213f7787`（2026-12-08）の内容に基づきます。数値を変更したときは、このページも更新が必要です。
+このページは、本体リポジトリのコミット `222cf5bdc`（2026-12-21）の内容に基づきます。「明治の試合での実測」の値は 2026-12-08 の計測です。
